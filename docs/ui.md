@@ -1,6 +1,6 @@
 # UI 部品
 
-3pino のアプリ（disnans・fixplor・explorer-kit）が使う、小さな Svelte 5 の UI 部品です。
+3pino のアプリ（disnans・fixplor・explorer-kit）が使う、Svelte 5 の UI 部品です。
 
 ```svelte
 import Button from '@3pino/ui-kit-web/Button.svelte'
@@ -10,8 +10,7 @@ import Button from '@3pino/ui-kit-web/Button.svelte'
 このパッケージは、そのクラスを付けるだけの薄い部品で、色や大きさは持ちません。取り込む側のアプリが design-system の CSS を読み込んでください。
 
 > **このパッケージは、Svelte の部品だけを出します**（v0.3.0 から。v0.2.0 までにあった、同じ DOM を作る `@3pino/ui-kit-web/dom` は削除しました）。
-> DOM の作り手を別に持つと、2 つの作りの違いを見張り続けることになるためです。Svelte でない側（disnans のプラグインなど）が DOM の要素を必要とするときは、
-> **使う側が Svelte の部品を `mount` して**、できた要素を渡します（disnans は `disnans.ui` を、この部品を載せて作っています）。
+> Svelte でない側（disnans のプラグインなど）が DOM の要素を必要とするときは、**使う側が Svelte の部品を `mount` して**、できた要素を渡します。
 
 ## 目次
 
@@ -169,7 +168,7 @@ fillIcon(existingSvg, 'dice-5');                                                
 | 状態 | `disabled` のとき、`reason` は項目名の下に小さく常に出る（ホバーのない画面でも読める）。`title` にも入る |
 | 置き場所 | 位置は使う側が `class` で決める（親の既定の位置は `top: 100% + 6px` を想定）。置いたときに一度だけ測り、下にはみ出すなら上へ、左右にはみ出すなら横へずらす。左端がナビゲーションバー（`.nav-bar-side`）に隠れないよう、`.shell` の中にあるときは表示領域の左を基準に収める（測り方は `menuPlacement.ts`） |
 
-`<Menu>` は、幕（`onclose` があるとき）と本体の 2 つの兄弟の要素を作ります。閉じるのは呼んだ側です（`onclose` の中で親が外す）。`onclose` があるときは、Esc でも `onclose` を呼びます（Esc はここで止め、下の画面の Esc（選択解除・パネルを閉じるなど）には届けません。変換中の Esc は扱いません）。幕を右クリックすると、`onclose` を呼んだあと、その位置にある下の要素へ `contextmenu` を改めて届けます（閉じたうえで、その場所の右クリックとして働く。ブラウザの既定のメニューは出さない）。
+`<Menu>` は、幕（`onclose` があるとき）と本体の 2 つの兄弟の要素を作ります。閉じるのは呼んだ側です（`onclose` の中で親が外す）。`onclose` があるときは、Esc でも `onclose` を呼びます。幕を右クリックすると、`onclose` を呼んだあと、その位置にある下の要素へ `contextmenu` を改めて届けます。
 
 ### Modal
 
