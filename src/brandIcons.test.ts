@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { BRAND_ICONS, defineBrandIcons } from './brandIcons';
+import { BRAND_ALIASES, BRAND_ICONS, brandCanonical, defineBrandIcons } from './brandIcons';
 import { lookupIcon, registerIcon } from './icons.svelte';
 
 describe('共通の独自アイコン', () => {
@@ -8,8 +8,21 @@ describe('共通の独自アイコン', () => {
     defineBrandIcons();
     defineBrandIcons(); // 何度呼んでもよい
     for (const [name, def] of Object.entries(BRAND_ICONS)) expect(lookupIcon(name), name).toEqual(def);
-    expect(Object.keys(BRAND_ICONS)).toEqual(expect.arrayContaining(['disnans-logo', 'fixplor-logo', 'brand-docker', 'brand-git', 'brand-github', 'brand-markdown', 'brand-playwright', 'brand-python']));
+    expect(Object.keys(BRAND_ICONS)).toEqual(expect.arrayContaining(['disnans-logo', 'fixplor-logo', 'brand-docker', 'brand-git', 'brand-github', 'brand-markdown', 'brand-playwright', 'brand-python', 'brand-rust', 'brand-nodejs', 'brand-html5', 'brand-css3', 'brand-javascript', 'brand-typescript', 'brand-react', 'brand-vue']));
     expect(() => registerIcon('fixplor-logo', '<path d="M1 1"/>')).toThrow();
+  });
+
+  it('別名（brand-node・brand-js・brand-ts）でも、同じアイコンを引ける。別名の行き先は実在する', () => {
+    defineBrandIcons();
+    for (const [alias, name] of Object.entries(BRAND_ALIASES)) {
+      expect(BRAND_ICONS[name], alias).toBeDefined();
+      expect(BRAND_ICONS[alias], alias).toBeUndefined(); // 別名は、本来の一覧には入れない
+      expect(lookupIcon(alias), alias).toEqual(BRAND_ICONS[name]);
+      expect(brandCanonical(alias)).toBe(name);
+    }
+    expect(brandCanonical('brand-js')).toBe('brand-javascript');
+    expect(brandCanonical('brand-rust')).toBe('brand-rust');
+    expect(brandCanonical('nope')).toBe('nope');
   });
 
   it('Lucide と並べて揃うように、色は currentColor のまま（色を固定する属性を持たない）', () => {
