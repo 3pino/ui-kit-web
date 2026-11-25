@@ -4,7 +4,8 @@
 
   // ポップアップのメニュー。見た目はグローバルの .menu（@3pino/design-system の components.css）、位置は class で使う側が決める。
   // onclose を渡すと、外側を押したら閉じる透明な幕を出し、右クリックすると閉じたあと、その位置で右クリックしたものとして下の要素へ届け、Esc でも閉じる（Esc は、ここで止めて、下の画面の Esc（選択解除・パネルを閉じるなど）には届けない）。
-  // 開いたときに画面の下からはみ出すなら、位置の基準（ボタン）の上側に出す（親の既定の位置は top: 100% + 6px を想定）
+  // 開いたときに画面の下からはみ出すなら、上のほうが広いときだけ位置の基準（ボタン）の上側に出す（親の既定の位置は top: 100% + 6px を想定）。
+  // どちら側にも入りきらないときは、高さを抑えて中でスクロールさせる
   let {
     label,
     class: className = '',
@@ -22,6 +23,8 @@
   let up = $state(false);
   /** 左右にはみ出す分だけ横にずらす量（px。画面の端から 8px 空ける） */
   let shift = $state(0);
+  /** 入りきらないときの高さの上限（px） */
+  let maxHeight = $state<number | null>(null);
 
   function onKey(ev: KeyboardEvent): void {
     // 変換中の Esc（入力をやめる操作）は、ここでは扱わない
@@ -52,6 +55,7 @@
     const p = menuPlacement(el);
     up = p.up;
     shift = p.shift;
+    maxHeight = p.maxHeight;
   });
 </script>
 
@@ -70,6 +74,8 @@
   style:bottom={up ? '100%' : null}
   style:margin-bottom={up ? '6px' : null}
   style:translate={shift ? `${shift}px 0` : null}
+  style:max-height={maxHeight !== null ? `${maxHeight}px` : null}
+  style:overflow-y={maxHeight !== null ? 'auto' : null}
 >
   {@render children?.()}
 </div>

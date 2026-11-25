@@ -166,6 +166,8 @@ describe('Menu', () => {
       proto.getBoundingClientRect = function (this: HTMLElement) {
         const base = { x: 0, y: 0, top: 0, width: 0, height: 0, toJSON() {} };
         if (this.classList.contains('menu')) return { ...base, ...rect } as DOMRect;
+        // メニューを包む親（ボタンの箱）: 上に出すときの基準（rect.anchor。既定は上端）
+        if (this.querySelector(':scope > .menu')) return { ...base, top: (rect as { anchor?: number }).anchor ?? 0 } as DOMRect;
         if (this.classList.contains('nav-bar-side')) return { ...base, left: 0, right: navRight ?? 0, bottom: 0 } as DOMRect;
         return orig.call(this);
       };
@@ -186,11 +188,12 @@ describe('Menu', () => {
 
     it.each([
       ['収まる（何も足さない）', { left: 100, right: 300, bottom: 400 }, null, null],
-      ['下にはみ出す → 上に出す', { left: 100, right: 300, bottom: 900 }, null, { top: 'auto', bottom: '100%', 'margin-bottom': '6px' }],
+      ['下にはみ出す → 上に出す', { left: 100, right: 300, top: 738, bottom: 900, anchor: 700 }, null, { top: 'auto', bottom: '100%', 'margin-bottom': '6px' }],
+      ['下にはみ出すが、ボタンが上のほうにあるとき → 上へは出さず、下のまま', { left: 100, right: 300, top: 48, bottom: 900, anchor: 10 }, null, null],
       ['左にはみ出す → 右へずらす', { left: -5, right: 200, bottom: 400 }, null, { translate: '13px 0' }],
       ['右にはみ出す → 左へずらす', { left: 850, right: 1040, bottom: 400 }, null, { translate: '-48px 0' }],
       ['左のナビバーの下に隠れる → ナビバーの右へずらす', { left: 20, right: 220, bottom: 400 }, 76, { translate: '64px 0' }],
-      ['下と左にはみ出す', { left: -5, right: 200, bottom: 900 }, null, { top: 'auto', bottom: '100%', 'margin-bottom': '6px', translate: '13px 0' }],
+      ['下と左にはみ出す', { left: -5, right: 200, top: 738, bottom: 900, anchor: 700 }, null, { top: 'auto', bottom: '100%', 'margin-bottom': '6px', translate: '13px 0' }],
     ] as const)('%s', (_n, rect, navRight, expected) => {
       const menu = place(rect, navRight);
       for (const k of ['top', 'bottom', 'margin-bottom', 'translate']) {
