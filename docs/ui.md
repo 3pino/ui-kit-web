@@ -1,6 +1,6 @@
 # UI 部品
 
-3pino のアプリ（disnans・fixplor・explorer-kit）が使う、Svelte 5 の UI 部品です。
+3pino Works（disnans・fixplor・offsave）のアプリと、共通の部品（app-kit-web・viewer-kit-web・explorer-kit）が使う、Svelte 5 の UI 部品です。
 
 ```svelte
 import Button from '@3pino/ui-kit-web/Button.svelte'
@@ -33,7 +33,7 @@ import Button from '@3pino/ui-kit-web/Button.svelte'
 
 見つからない名前は空のアイコンになり、コンソールに警告が出ます。アイコンは 24x24 の `<svg>`（`stroke="currentColor"`・線の太さ 2・角は丸）で、どれも並べて見た目がそろいます。
 
-**共通の独自アイコン**（`disnans-logo`・`fixplor-logo` などアプリのロゴと、`brand-docker`・`brand-git`・`brand-github`・`brand-markdown`・`brand-playwright`・`brand-python`・`brand-rust`・`brand-nodejs`・`brand-html5`・`brand-css3`・`brand-javascript`・`brand-typescript`・`brand-react`・`brand-vue` など、ほかの製品・ファイルの種類のしるし）は、`@3pino/ui-kit-web` の `BRAND_ICONS` にまとめてあります。使うアプリは、起動時に `defineBrandIcons()` を 1 回呼ぶと、どれも名前で描けます（上の 1 の独自のアイコンになります）。新しい共通アイコンは `src/brandIcons.ts` に足します（24x24・線の太さ 2・角は丸・色は `currentColor`）。
+**共通の独自アイコン**（`disnans-logo`・`fixplor-logo` などアプリのロゴと、`brand-docker`・`brand-git`・`brand-github`・`brand-markdown`・`brand-playwright`・`brand-python`・`brand-rust`・`brand-nodejs`・`brand-html5`・`brand-css3`・`brand-javascript`・`brand-typescript`・`brand-react`・`brand-vue` など、ほかの製品・ファイルの種類のしるし）は、`@3pino/ui-kit-web` の `BRAND_ICONS` にまとめてあります。別名（`brand-node`→`brand-nodejs`・`brand-js`→`brand-javascript`・`brand-ts`→`brand-typescript`。`BRAND_ALIASES`・`brandCanonical`）でも引けます。使うアプリは、起動時に `defineBrandIcons()` を 1 回呼ぶと、どれも名前で描けます（上の 1 の独自のアイコンになります）。新しい共通アイコンは `src/brandIcons.ts` に足します（24x24・線の太さ 2・角は丸・色は `currentColor`）。
 
 Svelte の画面では、**アイコン部品を渡す**のが基本です（すぐに描けて、使う分だけがバンドルに入ります）。名前（文字列）は、プラグインが指定したアイコンなど、実行時に決まるものに使います。
 
@@ -149,7 +149,7 @@ fillIcon(existingSvg, 'dice-5');                                                
 | --- | --- |
 | クラス | `.slider` / `-input`（`<input type="range">`） / `-value` |
 | Svelte | `<Slider label="マイクの音量" min={0} max={200} step={5} bind:value format={(v) => `${v}%`} oninput={...} onchange={...} />` |
-| 状態 | `onInput` は動かしている間、`onChange` は離したとき。`disabled` |
+| 状態 | `oninput` は動かしている間、`onchange` は離したとき。`disabled` |
 
 ### Menu / MenuItem
 
@@ -176,7 +176,7 @@ fillIcon(existingSvg, 'dice-5');                                                
 | --- | --- |
 | クラス | `.modal-scrim`（幕） / `.modal`（`role="dialog" aria-modal="true"`、幅は `--modal-w`） / `-title` / `-actions`（ボタンの並び） |
 | Svelte | `<Modal title="..." width={420} onclose={...}>...</Modal>` |
-| 状態 | Esc と幕の押下で `onClose`（閉じるのは呼んだ側）。開いたとき最初の入力欄・ボタンにフォーカスし、閉じたら元のフォーカスに戻す（`focusFirstIn`。Svelte と同じ関数）。`close()` のあとの Esc は無視する |
+| 状態 | Esc と幕の押下で `onclose`（閉じるのは呼んだ側）。開いたとき最初の入力欄・ボタンにフォーカスし、閉じたら元のフォーカスに戻す（`focusFirstIn`） |
 
 ### PanelBar
 
@@ -191,7 +191,7 @@ fillIcon(existingSvg, 'dice-5');                                                
 | --- | --- |
 | クラス | `.suggest-list`（`<ul role="listbox">`） / `-option`（`<li role="option">`） / `-item`（`<button>`。`-selected`）。中身の `-item-title` / `-item-detail` などは使う側で書く |
 | Svelte | `<SuggestList bind:this={list} bind:index items={users} key={(u) => u.id} label="メンション" onpick={pick} onclose={close}>{#snippet item(u)}...{/snippet}</SuggestList>`。入力欄の `keydown` から `list.keydown(e)` |
-| 状態 | `keydown` は、上下（端でぐるっと回る）・Enter・Tab（選ぶ）・Esc（`onClose`）を処理したら `true`（既定の動作も止める）。候補が空なら `false`。ボタンは `mousedown` で入力欄からフォーカスを奪わない。マウスが乗って動いた候補は、選択中（`index`）になる |
+| 状態 | `keydown` は、上下（端でぐるっと回る）・Enter・Tab（選ぶ）・Esc（`onclose`）を処理したら `true`（既定の動作も止める）。候補が空なら `false`。ボタンは `mousedown` で入力欄からフォーカスを奪わない。マウスが乗って動いた候補は、選択中（`index`）になる |
 
 ---
 
@@ -231,6 +231,6 @@ fillIcon(existingSvg, 'dice-5');                                                
 - 部品は `.part`、部品の中は `.part-child`、状態は `.part-state`（例: `.toggle-on`）
 - 位置や大きさなど、使う場所だけの調整は、`class` を渡して使う側の `<style>` で `:global(.xxx)` を使って書く
 - 部品を足したり DOM を変えたりしたら、`@3pino/design-system` の CSS・この文書・`components.test.ts`（部品ごとの DOM と動きの試験）をそろえる
-- 見た目の CSS は `@3pino/design-system` のグローバルのクラスが正。ただし PanelBar と MenuItem（押せない項目）の一部の規則は、Svelte の部品の中（スコープつき）にある。いずれ design-system へ移すと一本化できる
+- 見た目の CSS は `@3pino/design-system` のグローバルのクラスが正。ただし PanelBar の配置、MenuItem（押せない項目）、NavBar（タッチ画面のホバー・選択中の色）、SortableList の一部の規則は、Svelte の部品の中（スコープつき）にある。いずれ design-system へ移すと一本化できる
 
 ほかのグローバルクラス（design-system）: `.field-label`（入力欄の上の小さな見出し）、`.muted`、`.scroll`、`.badge`、`.kbd`、`.spin`、`.sr-only`、`.top-bar`。
