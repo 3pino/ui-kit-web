@@ -7,10 +7,7 @@ import Button from '@3pino/ui-kit-web/Button.svelte'
 ```
 
 **見た目の正は、[@3pino/design-system](https://github.com/3pino/design-system) のグローバルの CSS クラス**（`components.css`。トークンは `tokens.css`）です。
-このパッケージは、そのクラスを付けるだけの薄い部品で、色や大きさは持ちません。取り込む側のアプリが design-system の CSS を読み込んでください。
-
-> **このパッケージは、Svelte の部品だけを出します**（v0.3.0 から。v0.2.0 までにあった、同じ DOM を作る `@3pino/ui-kit-web/dom` は削除しました）。
-> Svelte でない側（disnans のプラグインなど）が DOM の要素を必要とするときは、**使う側が Svelte の部品を `mount` して**、できた要素を渡します。
+Svelte でない側が DOM の要素を必要とするときは、使う側が Svelte の部品を `mount` して、できた要素を渡します。
 
 ## 目次
 
@@ -24,18 +21,17 @@ import Button from '@3pino/ui-kit-web/Button.svelte'
 
 ## アイコン
 
-アイコンを受け取るところは、Svelte では **名前（文字列）か Svelte のアイコン部品**（`@lucide/svelte/icons/xxx` など）、
-名前は次の順に探します。
+アイコンを受け取るところには、**名前（文字列）か Svelte のアイコン部品**（`@lucide/svelte/icons/xxx` など）を渡せます。名前は次の順に検索します。
 
-1. アプリが `defineBuiltinIcon` で定義した独自のアイコン（アプリのロゴなど。上書きできません）
-2. `registerIcon` で登録したもの（プラグインのアイコンなど。同じ名前は後勝ちで、外すと前のものに戻ります）
-3. 既定の引き方: [Lucide](https://lucide.dev/icons) の名前（例: `dice-5`, `message-circle`）。初めて使うときに、別のチャンクで読み込みます（読み込むまでの一瞬は空で、読み込めたら描き直します）
+1. アプリが `defineBuiltinIcon` で定義した独自のアイコン（上書き不可）
+2. `registerIcon` で登録したもの（同じ名前は後勝ちで、外すと前のものに戻ります）
+3. [Lucide](https://lucide.dev/icons) の名前（例: `dice-5`, `message-circle`）。初めて使うときに、別のチャンクで読み込みます
 
-見つからない名前は空のアイコンになり、コンソールに警告が出ます。アイコンは 24x24 の `<svg>`（`stroke="currentColor"`・線の太さ 2・角は丸）で、どれも並べて見た目がそろいます。
+見つからない名前は空のアイコンになり、コンソールに警告が出ます。
 
-**共通の独自アイコン**（`disnans-logo`・`fixplor-logo` などアプリのロゴと、`brand-docker`・`brand-git`・`brand-github`・`brand-markdown`・`brand-playwright`・`brand-python`・`brand-rust`・`brand-nodejs`・`brand-html5`・`brand-css3`・`brand-javascript`・`brand-typescript`・`brand-react`・`brand-vue` など、ほかの製品・ファイルの種類のしるし）は、`@3pino/ui-kit-web` の `BRAND_ICONS` にまとめてあります。別名（`brand-node`→`brand-nodejs`・`brand-js`→`brand-javascript`・`brand-ts`→`brand-typescript`。`BRAND_ALIASES`・`brandCanonical`）でも引けます。使うアプリは、起動時に `defineBrandIcons()` を 1 回呼ぶと、どれも名前で描けます（上の 1 の独自のアイコンになります）。新しい共通アイコンは `src/brandIcons.ts` に足します（24x24・線の太さ 2・角は丸・色は `currentColor`）。
+**共通の独自アイコン**（`disnans-logo`・`fixplor-logo` などのアプリのロゴや、`brand-git` などの brand icons）は、`@3pino/ui-kit-web` の `BRAND_ICONS` にまとめてあります。別名（`brand-node`→`brand-nodejs` など。`BRAND_ALIASES`・`brandCanonical`）でも引けます。使うアプリは、起動時に `defineBrandIcons()` を 1 回呼ぶと、どれも名前で描けます（上の 1 の独自のアイコンになります）。新しい共通アイコンは `src/brandIcons.ts` に足します。
 
-Svelte の画面では、**アイコン部品を渡す**のが基本です（すぐに描けて、使う分だけがバンドルに入ります）。名前（文字列）は、プラグインが指定したアイコンなど、実行時に決まるものに使います。
+描画速度の観点から、可能な限りアイコン部品を直接用いてください。文字列指定は、実行時に決まるものに使います。
 
 ```ts
 import { defineBuiltinIcon, registerIcon, fillIcon } from '@3pino/ui-kit-web';
@@ -44,12 +40,12 @@ defineBuiltinIcon('my-logo', { body: '<path d="M3 3h18v18H3z"/>', attrs: {} }); 
 const off = registerIcon('dice-cup', '<path d="M5 4h14l-2 16H7z"/>');           // 中身だけ、または <svg> まるごと
 off();                                                                            // 外す
 
-fillIcon(existingSvg, 'dice-5');                                                  // 既存の <svg> の中身を入れ替える（`<Icon>` が使う）
+fillIcon(existingSvg, 'dice-5');                                                  // 既存の <svg> の中身を入れ替える
 ```
 
 - 登録の SVG は `<script>`・イベント属性・`javascript:` のリンクを取り除いて取り込みます
 - 名前に使える文字は、英数字・ハイフン・コロン・アンダースコア（`ICON_NAME_RE`）
-- 引き方を差し替える（Lucide でなく自前のアイコン集を使う）には `setIconResolver`（[下](#部品の外から決めること)）
+- 名前の検索方法を差し替える（Lucide でなく自前のアイコン集を使う）には `setIconResolver`（[下](#部品の外から決めること)）
 
 ---
 
@@ -176,7 +172,7 @@ fillIcon(existingSvg, 'dice-5');                                                
 | --- | --- |
 | クラス | `.modal-scrim`（幕） / `.modal`（`role="dialog" aria-modal="true"`、幅は `--modal-w`） / `-title` / `-actions`（ボタンの並び） |
 | Svelte | `<Modal title="..." width={420} onclose={...}>...</Modal>` |
-| 状態 | Esc と幕の押下で `onclose`（閉じるのは呼んだ側）。開いたとき最初の入力欄・ボタンにフォーカスし、閉じたら元のフォーカスに戻す（`focusFirstIn`） |
+| 状態 | Esc と幕のクリックで `onclose`（閉じるのは呼んだ側）。開いたとき最初の入力欄・ボタンにフォーカスし、閉じたら元のフォーカスに戻す（`focusFirstIn`） |
 
 ### PanelBar
 
@@ -221,16 +217,16 @@ fillIcon(existingSvg, 'dice-5');                                                
 | --- | --- | --- |
 | `defineBuiltinIcon(name, { body, attrs })` | アプリの独自のアイコン（ロゴなど）。上書きできない | なし |
 | `registerIcon(name, svg)` | あとから足すアイコン（プラグインなど）。返り値の関数で外す | なし |
-| `setIconResolver((name) => IconDef \| 'pending' \| null)` | 名前の引き方。`'pending'` を返したら、読み込めたときに `rerender()` を呼ぶ。`null` で Lucide に戻す | Lucide |
-| `setHaptics((ms) => void)` | 短い振動のしかた（長押しの合図） | `navigator.vibrate` |
+| `setIconResolver((name) => IconDef \| 'pending' \| null)` | 名前の検索方法。`'pending'` を返したら、読み込めたときに `rerender()` を呼ぶ。`null` で Lucide に戻す | Lucide |
+| `setHaptics((ms) => void)` | 短い振動の方法（長押しの合図） | `navigator.vibrate` |
 
-トースト・確認ダイアログ・戻る操作など、アプリの機能に結びつくものは、このパッケージには含めません（アプリの側で持ちます。プラグインへ DOM を渡す `disnans.ui` も、disnans の側で、ここの部品を `mount` して作っています）。
+トースト・確認ダイアログ・戻る操作など、アプリの機能に結びつくものは、このパッケージには含めません。
 
 ## CSS クラスの決まり
 
 - 部品は `.part`、部品の中は `.part-child`、状態は `.part-state`（例: `.toggle-on`）
 - 位置や大きさなど、使う場所だけの調整は、`class` を渡して使う側の `<style>` で `:global(.xxx)` を使って書く
 - 部品を足したり DOM を変えたりしたら、`@3pino/design-system` の CSS・この文書・`components.test.ts`（部品ごとの DOM と動きの試験）をそろえる
-- 見た目の CSS は `@3pino/design-system` のグローバルのクラスが正。ただし PanelBar の配置、MenuItem（押せない項目）、NavBar（タッチ画面のホバー・選択中の色）、SortableList の一部の規則は、Svelte の部品の中（スコープつき）にある。いずれ design-system へ移すと一本化できる
+- 見た目の CSS は `@3pino/design-system` のグローバルのクラスが正。ただし PanelBar の配置、MenuItem（押せない項目）、NavBar（タッチ画面のホバー・選択中の色）、SortableList の一部の規則は、Svelte の部品の中にある。
 
 ほかのグローバルクラス（design-system）: `.field-label`（入力欄の上の小さな見出し）、`.muted`、`.scroll`、`.badge`、`.kbd`、`.spin`、`.sr-only`、`.top-bar`。

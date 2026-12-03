@@ -4,12 +4,11 @@
 各アプリのほか、共通の部品の [@3pino/app-kit-web](https://github.com/3pino/app-kit-web)・[@3pino/viewer-kit-web](https://github.com/3pino/viewer-kit-web)・[@3pino/explorer-kit](https://github.com/3pino/explorer-kit) も使います。
 
 - **Svelte の部品**: `Button` `IconButton` `Icon` `Toggle` `TextInput` `SegmentedButton` `NavBar` `Divider` `SettingRow` `Section` `StatusLine` `Slider` `Menu` `MenuItem` `Modal` `PanelBar` `SuggestList` `SortableList`
-- **DOM の作り手は出しません**（v0.3.0 から。v0.2.0 までの `@3pino/ui-kit-web/dom` は削除）。Svelte でない側が DOM の要素を必要とするとき（disnans のプラグイン向けの `disnans.ui` など）は、使う側がこの部品を `mount` して、できた要素を渡します
-- **並べ替えの計算・ジェスチャー・振動**: `@3pino/ui-kit-web/sortable` `@3pino/ui-kit-web/gesture` `@3pino/ui-kit-web/haptics`（DOM を使わない関数）
-- **アイコン**（`@3pino/ui-kit-web/icons`）: 名前から引く登録簿（既定は Lucide。アプリの独自のアイコン・あとから足すアイコン・引き方の差し替えができる）
-- **共通の独自アイコン**（`@3pino/ui-kit-web/brandIcons`）: アプリのロゴ（`disnans-logo` `fixplor-logo`）と、ほかの製品・ファイルの種類のしるし（`brand-*`）。起動時に `defineBrandIcons()` を呼ぶと名前で描ける
+- **DOM の作り手は出しません**。Svelte でない側が DOM の要素を必要とするとき（disnans のプラグイン向けの `disnans.ui` など）は、使う側がこの部品を `mount` して、できた要素を渡します
+- **並べ替えの計算・ジェスチャー・振動**: `@3pino/ui-kit-web/sortable` `@3pino/ui-kit-web/gesture` `@3pino/ui-kit-web/haptics`
+- **アイコン**（`@3pino/ui-kit-web/icons`）: 名前から引く登録簿（Lucide Icons と brand icons など）
 
-見た目は [@3pino/design-system](https://github.com/3pino/design-system) のクラスです。このパッケージは色や大きさを持ちません。部品ごとの使い方・クラス・状態は [docs/ui.md](docs/ui.md)。
+CSS は [@3pino/design-system](https://github.com/3pino/design-system) のクラスを使います。このパッケージは CSS を持ちません。部品ごとの使い方は [docs/ui.md](docs/ui.md)。
 
 ## 使い方
 
@@ -17,14 +16,13 @@
 npm install git+https://github.com/3pino/ui-kit-web.git#v0.3.6
 ```
 
-配布はソースのまま（`.svelte`・`.svelte.ts`・`.ts`）。取り込む側の Vite（`@sveltejs/vite-plugin-svelte`）が変換します。
 開発サーバーの依存の事前バンドルは JS だけを想定しているので、取り込む側の `vite.config.ts` で外してください。
 
 ```ts
 optimizeDeps: { exclude: ['@3pino/ui-kit-web'] },
 ```
 
-peer: `svelte` `@lucide/svelte` `lucide` `@3pino/design-system`（アプリが CSS を読み込む）。
+peer: `svelte` `@lucide/svelte` `lucide` `@3pino/design-system`
 
 ```svelte
 <script lang="ts">
@@ -35,7 +33,7 @@ peer: `svelte` `@lucide/svelte` `lucide` `@3pino/design-system`（アプリが C
 <Button variant="primary" icon={Upload} onclick={upload}>配布</Button>
 ```
 
-Svelte の外へ要素を渡したいとき（`mount` のしかた）:
+Svelte の外へ要素を渡す:
 
 ```ts
 import { mount, unmount } from 'svelte';

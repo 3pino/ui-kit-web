@@ -3,8 +3,8 @@ import type { Component } from 'svelte';
 // アイコンの登録簿。名前からアイコンを引く:
 //   1. 使うアプリの独自のアイコン（defineBuiltinIcon。アプリのロゴなど。上書きできない）
 //   2. あとから登録したもの（registerIcon。プラグインのアイコンなど）
-//   3. 既定の引き方（Lucide: https://lucide.dev/icons の名前。初めて使うときに別のチャンクで読み込む）。
-//      setIconResolver で、別の引き方に差し替えられる
+//   3. 既定の検索方法（Lucide: https://lucide.dev/icons の名前。初めて使うときに別のチャンクで読み込む）。
+//      setIconResolver で、別の検索方法に差し替えられる
 // どれも 24x24 の <svg>（stroke は currentColor、線の太さ 2、角は丸）の中身として描くので、並べても見た目がそろう
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -45,7 +45,7 @@ export function defineBuiltinIcon(name: string, def: IconDef): void {
 }
 
 /**
- * 登録や定義のない名前の引き方。IconDef を返すか、見つからなければ null、読み込み中なら 'pending'
+ * 登録や定義のない名前の検索方法。IconDef を返すか、見つからなければ null、読み込み中なら 'pending'
  * （'pending' を返したら、読み込めたときに rerender() を呼ぶ）
  */
 export type IconResolver = (name: string) => IconDef | 'pending' | null;
@@ -60,16 +60,16 @@ let lucide: Record<string, IconNode> | null = null;
 let lucideLoading: Promise<void> | null = null;
 let lucideError = false;
 
-/** 引き方を差し替えているとき（null なら Lucide） */
+/** 検索方法を差し替えているとき（null なら Lucide） */
 let customResolver: IconResolver | null = null;
 
-/** 引き方を差し替える。null で Lucide に戻す。'pending' を返す引き方は、読み込めたら rerender() を呼ぶ */
+/** 検索方法を差し替える。null で Lucide に戻す。'pending' を返す検索方法は、読み込めたら rerender() を呼ぶ */
 export function setIconResolver(resolver: IconResolver | null): void {
   customResolver = resolver;
   rev++;
 }
 
-/** 引ける内容が変わったことを知らせて、描いてある名前のアイコンを描き直す（差し替えた引き方が、読み込みを終えたとき） */
+/** 引ける内容が変わったことを知らせて、描いてある名前のアイコンを描き直す（差し替えた検索方法が、読み込みを終えたとき） */
 export function rerender(): void {
   rev++;
   flushPending();

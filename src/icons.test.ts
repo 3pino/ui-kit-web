@@ -98,8 +98,8 @@ describe('icons', () => {
   });
 });
 
-describe('引き方の差し替え', () => {
-  it('差し替えた引き方は、登録のない名前にだけ使う（定義・登録が先）。null で Lucide に戻る', () => {
+describe('検索方法の差し替え', () => {
+  it('差し替えた検索方法は、登録のない名前にだけ使う（定義・登録が先）。null で Lucide に戻る', () => {
     setLucideForTest(LUCIDE);
     const calls: string[] = [];
     setIconResolver((name) => {
@@ -114,7 +114,7 @@ describe('引き方の差し替え', () => {
     expect(lookupIcon('puzzle')).toEqual({ body: '<path d="M1 1"/>', attrs: {} });
   });
 
-  it('pending を返す引き方は、rerender で描き直される', () => {
+  it('pending を返す検索方法は、rerender で描き直される', () => {
     let ready = false;
     setIconResolver((name) => (ready ? { body: '<path d="M3 3"/>', attrs: {} } : 'pending'));
     const el = svgOf('late');
