@@ -8,6 +8,8 @@
 - **並べ替えの計算・ジェスチャー・振動**: `@3pino/ui-kit-web/sortable` `@3pino/ui-kit-web/gesture` `@3pino/ui-kit-web/haptics`
 - **アイコン**（`@3pino/ui-kit-web/icons`）: 名前から引く登録簿（Lucide Icons と brand icons など）
 
+どのパッケージが何を持ち、何に頼るかは [docs/packages.md](docs/packages.md)（kit と design-system の早見表）。
+
 CSS は [@3pino/design-system](https://github.com/3pino/design-system) のクラスを使います。このパッケージは CSS を持ちません。部品ごとの使い方は [docs/ui.md](docs/ui.md)。
 
 ## 使い方
