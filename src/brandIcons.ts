@@ -15,6 +15,11 @@ export const BRAND_ICONS: Readonly<Record<string, IconDef>> = {
     body: '<path d="M14 3H6a4 4 0 0 0-4 4V21"/><path d="M3 11h7"/><path d="M14 7v2a2 2 0 0 0 2 2H20a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H6"/>',
     attrs: {},
   },
+  /** kakiume のロゴ */
+  'kakiume-logo': {
+    body: '<path d="M3 5v14"/><path d="M10 5L3 12l7 7"/><path d="M14 5h6a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-6"/>',
+    attrs: {},
+  },
   /** Docker */
   'brand-docker': {
     body: '<path d="M2 14c0 10 11 8 16 0z"/><path d="M3 7v4h5V7z"/><path d="M8 7v4h5V7z"/><path d="M8 3v4h5V3z"/><path d="M18 14c-2-1-2-4 1-6M18 14c2-2 2-2 4-1"/>',
