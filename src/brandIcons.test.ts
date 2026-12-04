@@ -8,7 +8,7 @@ describe('共通の独自アイコン', () => {
     defineBrandIcons();
     defineBrandIcons(); // 何度呼んでもよい
     for (const [name, def] of Object.entries(BRAND_ICONS)) expect(lookupIcon(name), name).toEqual(def);
-    expect(Object.keys(BRAND_ICONS)).toEqual(expect.arrayContaining(['disnans-logo', 'fixplor-logo', 'kakiume-logo', 'brand-docker', 'brand-git', 'brand-github', 'brand-markdown', 'brand-playwright', 'brand-python', 'brand-rust', 'brand-nodejs', 'brand-html5', 'brand-css3', 'brand-javascript', 'brand-typescript', 'brand-react', 'brand-vue']));
+    expect(Object.keys(BRAND_ICONS)).toEqual(expect.arrayContaining(['disnans-logo', 'fixplor-logo', 'kakiume-logo', 'kakiume-logo-hiragana', 'kakiume-logo-direct', 'brand-docker', 'brand-git', 'brand-github', 'brand-markdown', 'brand-playwright', 'brand-python', 'brand-rust', 'brand-nodejs', 'brand-html5', 'brand-css3', 'brand-javascript', 'brand-typescript', 'brand-react', 'brand-vue']));
     expect(() => registerIcon('fixplor-logo', '<path d="M1 1"/>')).toThrow();
   });
 

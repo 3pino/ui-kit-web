@@ -20,6 +20,16 @@ export const BRAND_ICONS: Readonly<Record<string, IconDef>> = {
     body: '<path d="M3 5v14"/><path d="M10 5L3 12l7 7"/><path d="M14 5h6a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-6"/>',
     attrs: {},
   },
+  /** kakiume のロゴ（ひらがな） */
+  'kakiume-logo-hiragana': {
+    body: '<path d="M2 3v18"/><path d="M7 3 2 12l5 9"/><path d="M11 3h9a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-9"/><path d="M8.5 8h8"/><path d="M12 6.3q-.6 5 0 10"/><path d="M16 10c-1.2 3.2-3.5 5.8-6.2 6.4-1.8-.4-1.8-3.2 1.2-4.9 3.2-1.8 7-.2 7 2.5 0 2.2-1.8 3.2-3.8 3.5"/>',
+    attrs: {},
+  },
+  /** kakiume のロゴ（直接入力） */
+  'kakiume-logo-direct': {
+    body: '<path d="M2 3v18"/><path d="M7 3 2 12l5 9"/><path d="M11 3h9a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-9"/><path d="M10 17 13.5 7 17 17"/><path d="M11 14.5h5"/>',
+    attrs: {},
+  },
   /** Docker */
   'brand-docker': {
     body: '<path d="M2 14c0 10 11 8 16 0z"/><path d="M3 7v4h5V7z"/><path d="M8 7v4h5V7z"/><path d="M8 3v4h5V3z"/><path d="M18 14c-2-1-2-4 1-6M18 14c2-2 2-2 4-1"/>',
