@@ -5,13 +5,13 @@
 
 ## 一覧
 
-| パッケージ | 役目 | 中身 | 置き場所 |
-| --- | --- | --- | --- |
-| `@3pino/design-system` | **見た目**（CSS） | トークン（色・余白・角丸）・リセット・`.btn` `.menu` `.modal` などのクラス | `repos/design-system` |
-| `@3pino/ui-kit-web` | **小さな部品**（Svelte） | `Button` `Modal` `Menu` `Toggle` など。アイコンの登録簿。並べ替え・ジェスチャー・振動 | `repos/ui-kit-web` |
-| `@3pino/app-kit-web` | **アプリの土台**（TS＋Svelte） | プラットフォーム判定・ストレージ・Tauri 呼び出し・トースト・確認・戻る操作・更新・設定画面 | `repos/app-kit-web` |
-| `@3pino/viewer-kit-web` | **拡大表示**（Svelte） | 写真・PDF・ライブ映像の全画面（前後移動・スワイプ・ピンチ） | `repos/viewer-kit-web` |
-| `@3pino/explorer-kit` | **ファイルエクスプローラー**（Svelte） | 一覧・選択・コピー／貼り付け・ゴミ箱などの画面と決まり | `repos/explorer-kit`（fixplor にも同じ内容が `packages/explorer-kit`） |
+| パッケージ | 役目 | 中身 |
+| --- | --- | --- |
+| [`@3pino/design-system`](https://github.com/3pino/design-system) | **見た目**（CSS） | トークン（色・余白・角丸）・リセット・`.btn` `.menu` `.modal` などのクラス |
+| [`@3pino/ui-kit-web`](https://github.com/3pino/ui-kit-web) | **小さな部品**（Svelte） | `Button` `Modal` `Menu` `Toggle` など。アイコンの登録簿。並べ替え・ジェスチャー・振動 |
+| [`@3pino/app-kit-web`](https://github.com/3pino/app-kit-web) | **アプリの土台**（TS＋Svelte） | プラットフォーム判定・ストレージ・Tauri 呼び出し・トースト・確認・戻る操作・更新・設定画面 |
+| [`@3pino/viewer-kit-web`](https://github.com/3pino/viewer-kit-web) | **拡大表示**（Svelte） | 写真・PDF・ライブ映像の全画面（前後移動・スワイプ・ピンチ） |
+| [`@3pino/explorer-kit`](https://github.com/3pino/explorer-kit) | **ファイルエクスプローラー**（Svelte） | 一覧・選択・コピー／貼り付け・ゴミ箱などの画面と決まり（fixplor にも同じ内容が [`packages/explorer-kit`](https://github.com/3pino/fixplor/tree/main/packages/explorer-kit)） |
 
 ## 依存の向き
 
@@ -60,9 +60,9 @@ graph TD
 
 | アプリ | design-system | ui-kit-web | app-kit-web | viewer-kit-web | explorer-kit |
 | --- | --- | --- | --- | --- | --- |
-| disnans | v0.4.2 | v0.3.4 | v0.6.2 | v0.1.0 | — |
-| fixplor | v0.4.2 | v0.3.6 | v0.6.2 | v0.1.0 | `packages/` の中（`*`） |
-| offsave | v0.4.2 | v0.3.6 | v0.6.2 | — | — |
+| [disnans](https://github.com/3pino/disnans) | v0.4.2 | v0.3.4 | v0.6.2 | v0.1.0 | — |
+| [fixplor](https://github.com/3pino/fixplor) | v0.4.2 | v0.3.6 | v0.6.2 | v0.1.0 | `packages/` の中（`*`） |
+| [offsave](https://github.com/3pino/offsave) | v0.4.2 | v0.3.6 | v0.6.2 | — | — |
 
 最新のタグ: design-system v0.4.2 / ui-kit-web v0.3.6 / app-kit-web v0.6.2 / viewer-kit-web v0.1.0 / explorer-kit v0.4.0
 
@@ -81,3 +81,4 @@ graph TD
 - `explorer-kit` が 2 か所にある（`repos/explorer-kit` と `fixplor/packages/explorer-kit`。どちらも 0.4.0）。どちらかを正にして、もう一方をやめる
 - `ui-kit-web` の devDependencies の `design-system` は v0.4.1。他は v0.4.2
 - `app-kit-web`・`viewer-kit-web`・`explorer-kit` の devDependencies が指す ui-kit-web の版が古い（v0.1.0〜v0.3.0）
+
