@@ -20,24 +20,3 @@
   <div class="panel-bar-main">{@render children?.()}</div>
   {#if actions}{@render actions()}{/if}
 </header>
-
-<style>
-  .panel-bar {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    /* 上の余白は .top-bar のもの（省略形の padding で上まで消さない） */
-    padding-right: var(--space-4);
-    padding-bottom: var(--space-3);
-    padding-left: var(--space-7);
-    border-bottom: 1px solid var(--border);
-  }
-  .panel-bar-main {
-    flex: 1;
-    min-width: 0;
-    min-height: 34px;
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-</style>

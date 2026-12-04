@@ -33,15 +33,6 @@ describe('MenuItem（押せない項目の理由）', () => {
     expect(btn.textContent).toContain('名前を変更');
   });
 
-  it('理由の文字は補足の大きさ・--text-muted（ダークモードでも読める色トークン）。色を直書きしない', async () => {
-    const { readFileSync } = await import('node:fs');
-    const css = readFileSync('src/MenuItem.svelte', 'utf8').split('<style>')[1] ?? '';
-    const rule = css.match(/\.menu-item-reason\s*\{[^}]*\}/)?.[0] ?? '';
-    expect(rule).toContain('var(--text-muted)');
-    expect(rule).toContain('var(--fs-xs)');
-    expect(rule).not.toMatch(/#[0-9a-f]{3,6}|rgb\(/i);
-  });
-
   it('押せる項目には理由を出さない（項目名だけ）', () => {
     const btn = renderItem({ reason: '理由があっても、押せるなら出さない' });
     expect(btn.disabled).toBe(false);

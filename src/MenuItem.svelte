@@ -47,27 +47,3 @@
     {@render children?.()}
   {/if}
 </button>
-
-<style>
-  /* 押せない項目: 項目名は薄く、理由は項目名の下に小さく（ダークモードでも --text-muted で読める） */
-  .menu-item:disabled {
-    color: var(--text-muted);
-    cursor: default;
-  }
-  .menu-item:disabled:hover,
-  .menu-item:disabled:active {
-    background: transparent;
-  }
-  .menu-item-label {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    min-width: 0;
-    flex: 1;
-  }
-  .menu-item-reason {
-    font-size: var(--fs-xs);
-    color: var(--text-muted);
-    overflow-wrap: anywhere;
-  }
-</style>
