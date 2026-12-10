@@ -15,7 +15,7 @@ CSS は [@3pino/design-system](https://github.com/3pino/design-system) のクラ
 ## 使い方
 
 ```sh
-npm install git+https://github.com/3pino/ui-kit-web.git#v0.3.10
+npm install git+https://github.com/3pino/ui-kit-web.git#v0.3.11
 ```
 
 開発サーバーの依存の事前バンドルは JS だけを想定しているので、取り込む側の `vite.config.ts` で外してください。

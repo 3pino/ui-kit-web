@@ -29,7 +29,7 @@ Svelte でない側が DOM の要素を必要とするときは、使う側が S
 
 見つからない名前は空のアイコンになり、コンソールに警告が出ます。
 
-**共通の独自アイコン**（`disnans-logo`・`fixplor-logo`・`kakiume-logo`・`pinohub-logo` などのアプリのロゴや、`brand-git` などの brand icons）は、`@3pino/ui-kit-web` の `BRAND_ICONS` にまとめてあります。別名（`brand-node`→`brand-nodejs` など。`BRAND_ALIASES`・`brandCanonical`）でも引けます。使うアプリは、起動時に `defineBrandIcons()` を 1 回呼ぶと、どれも名前で描けます（上の 1 の独自のアイコンになります）。新しい共通アイコンは `src/brandIcons.ts` に足します。
+**共通の独自アイコン**（`disnans-logo`・`fixplor-logo`・`kakiume-logo`・`pinohub-logo`・`offsave-logo` などのアプリのロゴや、`brand-git` などの brand icons）は、`@3pino/ui-kit-web` の `BRAND_ICONS` にまとめてあります。別名（`brand-node`→`brand-nodejs` など。`BRAND_ALIASES`・`brandCanonical`）でも引けます。使うアプリは、起動時に `defineBrandIcons()` を 1 回呼ぶと、どれも名前で描けます（上の 1 の独自のアイコンになります）。新しい共通アイコンは `src/brandIcons.ts` に足します。
 
 描画速度の観点から、可能な限りアイコン部品を直接用いてください。文字列指定は、実行時に決まるものに使います。
 

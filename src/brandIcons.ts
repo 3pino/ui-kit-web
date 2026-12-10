@@ -35,6 +35,11 @@ export const BRAND_ICONS: Readonly<Record<string, IconDef>> = {
     body: '<circle cx="8" cy="7" r="4"/><circle cx="4" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="20" cy="19" r="2"/><path d="M4 7v10"/><path d="M10.53 14.59 11.37 17.1"/><path d="M16 7a4 4 0 0 1 4 4v6"/>',
     attrs: {},
   },
+  /** offsave のロゴ */
+  'offsave-logo': {
+    body: '<path d="M12 18h.01"/><path d="M18 18v2a2 2 0 01-2 2H8a2 2 0 01-2-2V6"/><path d="m2 2 20 20"/><path d="M7.682 2.025A2 2 0 018 2h8a2 2 0 012 2v8.343"/>',
+    attrs: {},
+  },
   /** Docker */
   'brand-docker': {
     body: '<path d="M2 14c0 10 11 8 16 0z"/><path d="M3 7v4h5V7z"/><path d="M8 7v4h5V7z"/><path d="M8 3v4h5V3z"/><path d="M18 14c-2-1-2-4 1-6M18 14c2-2 2-2 4-1"/>',
