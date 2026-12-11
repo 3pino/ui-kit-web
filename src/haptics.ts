@@ -1,5 +1,5 @@
 // 短い振動（操作の合図）。既定は navigator.vibrate（対応していない環境では何もしない）。
-// 端末ごとに振動の方法が違う（Tauri の Android はネイティブの振動を使う）ので、使う側が setHaptics で差し替える
+// デバイスごとに振動の方法が違う（Tauri の Android はネイティブの振動を使う）ので、使う側が setHaptics で差し替える
 
 export type Vibrate = (ms: number) => void;
 
