@@ -2,3 +2,8 @@ node_modules/
 *.tgz
 .pi/
 .tmp/
+
+# Local only (not in the repository)
+/AGENTS.md
+/FEEDBACKS.md
+/TODO.md
