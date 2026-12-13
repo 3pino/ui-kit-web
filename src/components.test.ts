@@ -9,6 +9,7 @@ import IconButton from './IconButton.svelte';
 import Menu from './Menu.svelte';
 import MenuItem from './MenuItem.svelte';
 import Modal from './Modal.svelte';
+import Page from './Page.svelte';
 import PanelBar from './PanelBar.svelte';
 import Section from './Section.svelte';
 import Slider from './Slider.svelte';
@@ -418,5 +419,43 @@ describe('SuggestList', () => {
     const e = new MouseEvent('mousedown', { cancelable: true, bubbles: true });
     ul.querySelector('button')!.dispatchEvent(e);
     expect(e.defaultPrevented).toBe(true);
+  });
+});
+
+describe('Page', () => {
+  const body = html('<p>content</p>');
+
+  it('renders section.page with PanelBar, title, and scrollable page-inner by default', () => {
+    const s = first(Page, { title: 'Settings', class: 'extra', children: body });
+    expect(s.tagName).toBe('SECTION');
+    expect(classes(s)).toEqual(['extra', 'page']);
+    expect(s.getAttribute('aria-label')).toBe('Settings');
+    expect(s.querySelector('header.panel-bar h1.page-title')?.textContent).toBe('Settings');
+    const scroller = s.querySelector('.scroll.page-body')!;
+    expect(scroller.classList.contains('page-headless')).toBe(false);
+    expect(scroller.querySelector('.page-inner > p')?.textContent).toBe('content');
+  });
+
+  it('omits header and adds page-headless when header is false', () => {
+    const s = first(Page, { title: 'Home', header: false, children: body });
+    expect(s.querySelector('header.panel-bar')).toBeNull();
+    expect(classes(s.querySelector('.page-body')!)).toEqual(['page-body', 'page-headless', 'scroll']);
+  });
+
+  it('renders a back button when onback is passed and custom heading/actions snippets', () => {
+    const onback = vi.fn();
+    const s = first(Page, {
+      title: 'Rules',
+      onback,
+      heading: html('<span class="custom-heading">Custom</span>'),
+      actions: html('<button type="button" class="act">Save</button>'),
+      children: body,
+    });
+    expect(s.querySelector('h1.page-title')).toBeNull();
+    expect(s.querySelector('.panel-bar-main .custom-heading')?.textContent).toBe('Custom');
+    expect(s.querySelector('.panel-bar .act')?.textContent).toBe('Save');
+    const backBtn = s.querySelector<HTMLButtonElement>('button[aria-label="戻る"]')!;
+    backBtn.click();
+    expect(onback).toHaveBeenCalledTimes(1);
   });
 });

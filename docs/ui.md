@@ -12,7 +12,7 @@ Svelte でない側が DOM の要素を必要とするときは、使う側が S
 ## 目次
 
 - [アイコン](#アイコン)
-- [部品](#部品): [Icon](#icon) · [Button](#button) · [IconButton](#iconbutton) · [Toggle](#toggle) · [TextInput](#textinput) · [SegmentedButton](#segmentedbutton) · [NavBar](#navbar) · [Divider](#divider) · [SettingRow](#settingrow) · [Section](#section) · [StatusLine](#statusline) · [Slider](#slider) · [Menu / MenuItem](#menu--menuitem) · [Modal](#modal) · [PanelBar](#panelbar) · [SuggestList](#suggestlist)
+- [部品](#部品): [Icon](#icon) · [Button](#button) · [IconButton](#iconbutton) · [Toggle](#toggle) · [TextInput](#textinput) · [SegmentedButton](#segmentedbutton) · [NavBar](#navbar) · [Divider](#divider) · [SettingRow](#settingrow) · [Section](#section) · [StatusLine](#statusline) · [Slider](#slider) · [Menu / MenuItem](#menu--menuitem) · [Modal](#modal) · [PanelBar](#panelbar) · [Page](#page) · [SuggestList](#suggestlist)
 - [SortableList](#sortablelist)
 - [部品の外から決めること](#部品の外から決めること)
 - [CSS クラスの決まり](#css-クラスの決まり)
@@ -181,6 +181,14 @@ fillIcon(existingSvg, 'dice-5');                                                
 | クラス | `.top-bar .panel-bar`（`<header>`） / `-main` |
 | Svelte | `<PanelBar>題名{#snippet actions()}...{/snippet}</PanelBar>` |
 
+### Page
+
+| | |
+| --- | --- |
+| クラス | `.page`（`<section>`） / `-title` / `-body`（`.scroll`） / `-headless` / `-inner` |
+| Svelte | `<Page title="..." onback={...} header={true} class="...">{#snippet heading()}...{/snippet}{#snippet actions()}...{/snippet}...</Page>` |
+| 状態 | `header` が false のときは `PanelBar` を出さず、`.page-headless` で上の余白だけ取る。`onback` を渡すと左に戻るボタンを置く |
+
 ### SuggestList
 
 | | |
@@ -229,4 +237,4 @@ fillIcon(existingSvg, 'dice-5');                                                
 - 部品を足したり DOM を変えたりしたら、`@3pino/design-system` の CSS・この文書・`components.test.ts`（部品ごとの DOM と動きの試験）をそろえる
 - 見た目の CSS は `@3pino/design-system` のグローバルのクラスが正。ただし PanelBar の配置、MenuItem（押せない項目）、NavBar（タッチ画面のホバー・選択中の色）、SortableList の一部の規則は、Svelte の部品の中にある。
 
-ほかのグローバルクラス（design-system）: `.field-label`（入力欄の上の小さな見出し）、`.muted`、`.scroll`、`.badge`、`.kbd`、`.spin`、`.sr-only`、`.top-bar`。
+ほかのグローバルクラス（design-system）: `.field-label`（入力欄の上の小さな見出し）、`.muted`、`.scroll`、`.scroll-x`、`.badge`、`.kbd`、`.spin`、`.sr-only`、`.top-bar`。
