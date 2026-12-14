@@ -420,6 +420,29 @@ describe('SuggestList', () => {
     ul.querySelector('button')!.dispatchEvent(e);
     expect(e.defaultPrevented).toBe(true);
   });
+
+  it('上下キーで選んだ候補を scrollIntoView で画面内に保つ（mousemove ではスクロールしない）', async () => {
+    const host = document.body.appendChild(document.createElement('div'));
+    const app = mount(SuggestList<U>, { target: host, props: props() }) as unknown as { keydown(e: KeyboardEvent): boolean };
+    cleanups.push(() => void unmount(app as never));
+    flushSync();
+    await Promise.resolve();
+    const lis = [...host.querySelectorAll<HTMLElement>('li')];
+    const spies = lis.map((li) => {
+      const fn = vi.fn();
+      li.scrollIntoView = fn;
+      return fn;
+    });
+    app.keydown(new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true }));
+    flushSync();
+    await Promise.resolve();
+    expect(spies[1]).toHaveBeenCalledWith({ block: 'nearest' });
+
+    host.querySelectorAll('button')[2].dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    flushSync();
+    await Promise.resolve();
+    expect(spies[2]).not.toHaveBeenCalled();
+  });
 });
 
 describe('Page', () => {
