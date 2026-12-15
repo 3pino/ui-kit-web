@@ -40,6 +40,11 @@ export const BRAND_ICONS: Readonly<Record<string, IconDef>> = {
     body: '<path d="M12 18h.01"/><path d="M18 18v2a2 2 0 01-2 2H8a2 2 0 01-2-2V6"/><path d="m2 2 20 20"/><path d="M7.682 2.025A2 2 0 018 2h8a2 2 0 012 2v8.343"/>',
     attrs: {},
   },
+  /** widfull のロゴ */
+  'widfull-logo': {
+    body: '<rect x="3" y="3" width="18" height="18" rx="4"/><rect x="6.5" y="6.5" width="4.5" height="4.5" rx="1"/><rect x="13" y="6.5" width="4.5" height="4.5" rx="1"/><rect x="6.5" y="13" width="11" height="4.5" rx="1"/>',
+    attrs: {},
+  },
   /** Docker */
   'brand-docker': {
     body: '<path d="M2 14c0 10 11 8 16 0z"/><path d="M3 7v4h5V7z"/><path d="M8 7v4h5V7z"/><path d="M8 3v4h5V3z"/><path d="M18 14c-2-1-2-4 1-6M18 14c2-2 2-2 4-1"/>',
