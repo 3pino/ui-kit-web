@@ -64,7 +64,7 @@ fillIcon(existingSvg, 'dice-5');                                                
 | | |
 | --- | --- |
 | クラス | `.btn`（`.primary` / `.danger` / `.ghost` / `.btn-icon-only`） |
-| Svelte | `<Button variant="primary" icon={Upload} onclick={...}>配布</Button>`。`type` の既定は `button`（送信は `type="submit"`）。ほかの属性はそのまま `<button>` に渡る |
+| Svelte | `<Button variant="primary" icon={Upload} onclick={...}>配布</Button>`。`type` の既定は `button`（送信は `type="submit"`）。他の属性はそのまま `<button>` に渡る |
 | 中身 | アイコン（文字つきは 15px、アイコンだけは 18px）→ 文字 |
 | 状態 | `variant`: `default` / `primary` / `danger` / `ghost`（枠も背景もなく、ホバーで背景に色が付く）。`disabled`。中身（文字）がなくて `icon` だけなら `.btn-icon-only`（正方形。`label` が必須） |
 
@@ -89,7 +89,7 @@ fillIcon(existingSvg, 'dice-5');                                                
 | | |
 | --- | --- |
 | クラス | `.input` |
-| Svelte | `<TextInput bind:value placeholder="..." />`。ほかの属性はそのまま `<input>` に渡る |
+| Svelte | `<TextInput bind:value placeholder="..." />`。他の属性はそのまま `<input>` に渡る |
 
 ### SegmentedButton
 
@@ -120,7 +120,7 @@ fillIcon(existingSvg, 'dice-5');                                                
 | --- | --- |
 | クラス | `.setting-row` / `-icon` / `-info` / `-name` / `-description` / `-control` |
 | Svelte | `<SettingRow name="..." description="..." icon="..."> {#snippet control()}<Toggle ... />{/snippet} </SettingRow>` |
-| ほかの使い方 | `onclick`（行全体が ghost ボタンになる。`.setting-row-button`。読み上げの名前は `name`、`control` は飾りだけにする）、`deleting` / `ondelete` / `deleteLabel`（編集モードの × ） |
+| 他の使い方 | `onclick`（行全体が ghost ボタンになる。`.setting-row-button`。読み上げの名前は `name`、`control` は飾りだけにする）、`deleting` / `ondelete` / `deleteLabel`（編集モードの × ） |
 | 包み | 右側の操作は `<div class="setting-row-control-slot">` で包みます（編集モードで操作だけを隠すため。この名前に CSS の規則はありません）。`SettingsField.svelte`（disnans）は `.setting-row-control > div` を使うので、この包みは外せません |
 
 ### Section
@@ -209,7 +209,7 @@ fillIcon(existingSvg, 'dice-5');                                                
 </SortableList>
 ```
 
-- 左のつまみをドラッグ（上下キー・Home・End でも動かせる）。ほかの行が空きへ滑って、入る位置が見える
+- 左のつまみをドラッグ（上下キー・Home・End でも動かせる）。他の行が空きへ滑って、入る位置が見える
 - マウス・ペン: 縦に動かすと並べ替え。タッチ: 押したまま動かす。長押し（`LONG_PRESS_MS`）の前の縦の動きはページのスクロール
 - 長押しで「編集モード」（振動で知らせる）。行を持ち上げて選択し、編集モードでは並べ替えも削除もすぐできる。リストの外のタップか Escape で終わる
 - 並びの保存は `onmove` で親が行う。行の中身は `row`（snippet）で渡し、第 2 引数で編集モードの状態と削除（`{ deleting, canRemove, remove }`）を受け取る
@@ -219,9 +219,9 @@ fillIcon(existingSvg, 'dice-5');                                                
 
 ## 部品の外から決めること
 
-アプリごとに違うことは、部品の中に持たず、差し込み口にしてあります（`import { ... } from '@3pino/ui-kit-web'`）。
+アプリごとに違うことは、部品の中に持たず、拡張点（フック）にしてあります（`import { ... } from '@3pino/ui-kit-web'`）。
 
-| 口 | 何を決めるか | 既定 |
+| 関数 | 何を決めるか | 既定 |
 | --- | --- | --- |
 | `defineBuiltinIcon(name, { body, attrs })` | アプリの独自のアイコン（ロゴなど）。上書きできない | なし |
 | `registerIcon(name, svg)` | あとから足すアイコン（プラグインなど）。返り値の関数で外す | なし |
@@ -237,4 +237,4 @@ fillIcon(existingSvg, 'dice-5');                                                
 - 部品を足したり DOM を変えたりしたら、`@3pino/design-system` の CSS・この文書・`components.test.ts`（部品ごとの DOM と動きの試験）をそろえる
 - 見た目の CSS は `@3pino/design-system` のグローバルのクラスが正。ただし PanelBar の配置、MenuItem（押せない項目）、NavBar（タッチ画面のホバー・選択中の色）、SortableList の一部の規則は、Svelte の部品の中にある。
 
-ほかのグローバルクラス（design-system）: `.field-label`（入力欄の上の小さな見出し）、`.muted`、`.scroll`、`.scroll-x`、`.badge`、`.kbd`、`.spin`、`.sr-only`、`.top-bar`。
+他のグローバルクラス（design-system）: `.field-label`（入力欄の上の小さな見出し）、`.muted`、`.scroll`、`.scroll-x`、`.badge`、`.kbd`、`.spin`、`.sr-only`、`.top-bar`。

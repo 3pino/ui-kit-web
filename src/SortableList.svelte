@@ -57,7 +57,7 @@
   const LIFT_SCALE = 1.02;
   /** 長押しが成立して持ち上げている行（動かす前から。離したら外れる） */
   let lifted = $state<string | null>(null);
-  /** 選択中の行（編集モードに入った長押しの行。編集モードの間、ほかの行に移るか、リストの外にフォーカスが出るまで残る） */
+  /** 選択中の行（編集モードに入った長押しの行。編集モードの間、他の行に移るか、リストの外にフォーカスが出るまで残る） */
   let selected = $state<string | null>(null);
   /** 離したあと、並びを入れ替えるまでの間は、行の移動（CSS の transition）を止める */
   let settling = $state(false);
@@ -110,7 +110,7 @@
 
   /**
    * 編集モードの間は、リストの外のタップ（と Escape）で終わる。
-   * Escape は、編集モードを閉じたときだけ止める（ほかの画面の Escape の動作を妨げないため）
+   * Escape は、編集モードを閉じたときだけ止める（他の画面の Escape の動作を妨げないため）
    */
   $effect(() => {
     if (!deleting) return;
@@ -138,9 +138,9 @@
     return to === drag.from ? null : finalPositions(items.length, drag.from, to);
   });
 
-  /** 行の移動（transform）。動かしている行はポインターに合わせ、ほかの行は空きの分だけずらす */
+  /** 行の移動（transform）。動かしている行はポインターに合わせ、他の行は空きの分だけずらす */
   function rowTransform(i: number): string | undefined {
-    // 長押しで持ち上げた行は、動かす前から少し大きくする（動かしているときは指に合わせて動かす。ほかの行の位置は変えない）
+    // 長押しで持ち上げた行は、動かす前から少し大きくする（動かしているときは指に合わせて動かす。他の行の位置は変えない）
     if (drag && i === drag.from) return `translateY(${drag.y - drag.startY}px) scale(${LIFT_SCALE})`;
     if (lifted !== null && lifted === getId(items[i])) return `scale(${LIFT_SCALE})`;
     if (!drag || !targets) return undefined;

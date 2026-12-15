@@ -15,7 +15,7 @@ export const LONG_PRESS_MS = 400;
 
 /**
  * キーボードで動かす先。上下キー・Home・End のとき、動かす先の位置を返す。
- * 動かさない（範囲の外・同じ位置・ほかのキー）ときは null
+ * 動かさない（範囲の外・同じ位置・他のキー）ときは null
  */
 export function keyMoveTarget(key: string, index: number, length: number): number | null {
   let to: number;
@@ -75,7 +75,7 @@ export function moveItem<T>(list: readonly T[], from: number, to: number): T[] {
 
 /**
  * from の項目を to に動かしたとき、元の位置 k の項目が最終的に入る位置を、k 番目の要素として返す。
- * ドラッグの間、ほかの行をどれだけ動かすかを決めるのに使う
+ * ドラッグの間、他の行をどれだけ動かすかを決めるのに使う
  */
 export function finalPositions(n: number, from: number, to: number): number[] {
   const order = moveItem(

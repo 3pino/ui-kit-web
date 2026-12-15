@@ -2,7 +2,7 @@ import { defineBuiltinIcon, type IconDef } from './icons.svelte';
 
 // 3pino のアプリ共通の独自アイコン。
 // 使うアプリは、起動時に defineBrandIcons() を 1 回呼ぶ（登録簿の「本体の独自のアイコン」になり、上書きされない）。
-// 新しいアイコンは、ここに足す。名前は、アプリのロゴなら `<アプリ名>-logo`、ほかの製品なら `brand-<名前>`
+// 新しいアイコンは、ここに足す。名前は、アプリのロゴなら `<アプリ名>-logo`、他の製品なら `brand-<名前>`
 
 export const BRAND_ICONS: Readonly<Record<string, IconDef>> = {
   /** disnans のロゴ */
