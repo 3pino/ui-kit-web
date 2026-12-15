@@ -162,7 +162,7 @@ fillIcon(existingSvg, 'dice-5');                                                
 | --- | --- |
 | Svelte | `<Menu label class onclose>` と `<MenuItem icon iconSize danger disabled reason class onclick>` |
 | 状態 | `disabled` のとき、`reason` は項目名の下に小さく常に出る（ホバーのない画面でも読める）。`title` にも入る |
-| 置き場所 | 位置は使う側が `class` で決める（親の既定の位置は `top: 100% + 6px` を想定）。置いたときに一度だけ測り、下にはみ出すなら上へ、左右にはみ出すなら横へずらす。左端がナビゲーションバー（`.nav-bar-side`）に隠れないよう、`.shell` の中にあるときは表示領域の左を基準に収める（測り方は `menuPlacement.ts`） |
+| 置き場所 | 位置は使う側が `class` で決める（親の既定の位置は `top: 100% + 6px` を想定）。置いたときに一度だけ測り、下にはみ出すなら上へ、左右にはみ出すなら横へずらす。左端がナビゲーションバー（`.nav-bar-side`）に隠れないよう、`.shell` の中にあるときは表示領域の左を基準に収める（測り方は `menuPlacement.ts`）。上下どちらにも入りきらないときは高さを抑え、`.scroll`（細いスクロールバー）でスクロールする |
 
 `<Menu>` は、幕（`onclose` があるとき）と本体の 2 つの兄弟の要素を作ります。閉じるのは呼んだ側です（`onclose` の中で親が外す）。`onclose` があるときは、Esc でも `onclose` を呼びます。幕を右クリックすると、`onclose` を呼んだあと、その位置にある下の要素へ `contextmenu` を改めて届けます。
 

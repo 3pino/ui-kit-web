@@ -68,6 +68,7 @@
 <div
   bind:this={el}
   class="menu {className}"
+  class:scroll={maxHeight !== null}
   role="menu"
   aria-label={label}
   style:top={up ? 'auto' : null}
@@ -75,7 +76,6 @@
   style:margin-bottom={up ? '6px' : null}
   style:translate={shift ? `${shift}px 0` : null}
   style:max-height={maxHeight !== null ? `${maxHeight}px` : null}
-  style:overflow-y={maxHeight !== null ? 'auto' : null}
 >
   {@render children?.()}
 </div>
