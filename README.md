@@ -1,10 +1,10 @@
 # @3pino/ui-kit-web
 
-**3pino Works**（[disnans](https://github.com/3pino/disnans)・[fixplor](https://github.com/3pino/fixplor)・[offsave](https://github.com/3pino/offsave) のアプリの一族）共通の UI 部品（Svelte 5）。
+**3pino Works**（[Disnans](https://github.com/3pino/disnans)・[Fixplor](https://github.com/3pino/fixplor)・[Offsave](https://github.com/3pino/offsave) のアプリの一族）共通の UI 部品（Svelte 5）。
 各アプリの他、共通の部品の [@3pino/app-kit-web](https://github.com/3pino/app-kit-web)・[@3pino/viewer-kit-web](https://github.com/3pino/viewer-kit-web)・[@3pino/explorer-kit](https://github.com/3pino/fixplor/tree/main/packages/explorer-kit) も使います。
 
 - **Svelte の部品**: `Button` `IconButton` `Icon` `Toggle` `TextInput` `SegmentedButton` `NavBar` `Divider` `SettingRow` `Section` `StatusLine` `Slider` `Menu` `MenuItem` `Modal` `PanelBar` `SuggestList` `SortableList`
-- **DOM の作り手は出しません**。Svelte でない側が DOM の要素を必要とするとき（disnans のプラグイン向けの `disnans.ui` など）は、使う側がこの部品を `mount` して、できた要素を渡します
+- **DOM の作り手は出しません**。Svelte でない側が DOM の要素を必要とするとき（Disnans のプラグイン向けの `disnans.ui` など）は、使う側がこの部品を `mount` して、できた要素を渡します
 - **並べ替えの計算・ジェスチャー・振動**: `@3pino/ui-kit-web/sortable` `@3pino/ui-kit-web/gesture` `@3pino/ui-kit-web/haptics`
 - **アイコン**（`@3pino/ui-kit-web/icons`）: 名前から引く登録簿（Lucide Icons と brand icons など）
 

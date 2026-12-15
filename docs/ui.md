@@ -1,6 +1,6 @@
 # UI 部品
 
-3pino Works（disnans・fixplor・offsave）のアプリと、共通の部品（app-kit-web・viewer-kit-web・explorer-kit）が使う、Svelte 5 の UI 部品です。
+3pino Works（Disnans・Fixplor・Offsave）のアプリと、共通の部品（app-kit-web・viewer-kit-web・explorer-kit）が使う、Svelte 5 の UI 部品です。
 
 ```svelte
 import Button from '@3pino/ui-kit-web/Button.svelte'
@@ -121,7 +121,7 @@ fillIcon(existingSvg, 'dice-5');                                                
 | クラス | `.setting-row` / `-icon` / `-info` / `-name` / `-description` / `-control` |
 | Svelte | `<SettingRow name="..." description="..." icon="..."> {#snippet control()}<Toggle ... />{/snippet} </SettingRow>` |
 | 他の使い方 | `onclick`（行全体が ghost ボタンになる。`.setting-row-button`。読み上げの名前は `name`、`control` は飾りだけにする）、`deleting` / `ondelete` / `deleteLabel`（編集モードの × ） |
-| 包み | 右側の操作は `<div class="setting-row-control-slot">` で包みます（編集モードで操作だけを隠すため。この名前に CSS の規則はありません）。`SettingsField.svelte`（disnans）は `.setting-row-control > div` を使うので、この包みは外せません |
+| 包み | 右側の操作は `<div class="setting-row-control-slot">` で包みます（編集モードで操作だけを隠すため。この名前に CSS の規則はありません）。`SettingsField.svelte`（Disnans）は `.setting-row-control > div` を使うので、この包みは外せません |
 
 ### Section
 
