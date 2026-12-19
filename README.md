@@ -5,7 +5,7 @@
 
 - **Svelte の部品**: `Button` `IconButton` `Icon` `Toggle` `TextInput` `SegmentedButton` `NavBar` `Divider` `SettingRow` `Section` `StatusLine` `Slider` `Menu` `MenuItem` `Modal` `PanelBar` `SuggestList` `SortableList`
 - **DOM の作り手は出しません**。Svelte でない側が DOM の要素を必要とするとき（Disnans のプラグイン向けの `disnans.ui` など）は、使う側がこの部品を `mount` して、できた要素を渡します
-- **並べ替えの計算・ジェスチャー・振動**: `@3pino/ui-kit-web/sortable` `@3pino/ui-kit-web/gesture` `@3pino/ui-kit-web/haptics`
+- **並べ替えの計算・ジェスチャー・振動・スライド遷移**: `@3pino/ui-kit-web/sortable` `@3pino/ui-kit-web/gesture` `@3pino/ui-kit-web/haptics` `@3pino/ui-kit-web/slide` `@3pino/ui-kit-web/slide.svelte`
 - **アイコン**（`@3pino/ui-kit-web/icons`）: 名前から引く登録簿（Lucide Icons と brand icons など）
 
 どのパッケージが何を持ち、何に頼るかは [3pino/works の docs/packages.md](https://github.com/3pino/works/blob/main/docs/packages.md)（kit と design-system の早見表）。
@@ -15,7 +15,7 @@ CSS は [@3pino/design-system](https://github.com/3pino/design-system) のクラ
 ## 使い方
 
 ```sh
-npm install git+https://github.com/3pino/ui-kit-web.git#v0.3.11
+npm install git+https://github.com/3pino/ui-kit-web.git#v0.4.0
 ```
 
 開発サーバーの依存の事前バンドルは JS だけを想定しているので、取り込む側の `vite.config.ts` で外してください。

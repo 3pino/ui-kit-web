@@ -14,6 +14,7 @@ Svelte でない側が DOM の要素を必要とするときは、使う側が S
 - [アイコン](#アイコン)
 - [部品](#部品): [Icon](#icon) · [Button](#button) · [IconButton](#iconbutton) · [Toggle](#toggle) · [TextInput](#textinput) · [SegmentedButton](#segmentedbutton) · [NavBar](#navbar) · [Divider](#divider) · [SettingRow](#settingrow) · [Section](#section) · [StatusLine](#statusline) · [Slider](#slider) · [Menu / MenuItem](#menu--menuitem) · [Modal](#modal) · [PanelBar](#panelbar) · [Page](#page) · [SuggestList](#suggestlist)
 - [SortableList](#sortablelist)
+- [スライド遷移](#スライド遷移)
 - [部品の外から決めること](#部品の外から決めること)
 - [CSS クラスの決まり](#css-クラスの決まり)
 
@@ -118,10 +119,10 @@ fillIcon(existingSvg, 'dice-5');                                                
 
 | | |
 | --- | --- |
-| クラス | `.setting-row` / `-icon` / `-info` / `-name` / `-description` / `-control` |
+| クラス | `.setting-row` / `-icon` / `-info` / `-name` / `-description` / `-control` / `-chevron` |
 | Svelte | `<SettingRow name="..." description="..." icon="..."> {#snippet control()}<Toggle ... />{/snippet} </SettingRow>` |
-| 他の使い方 | `onclick`（行全体が ghost ボタンになる。`.setting-row-button`。読み上げの名前は `name`、`control` は飾りだけにする）、`deleting` / `ondelete` / `deleteLabel`（編集モードの × ） |
-| 包み | 右側の操作は `<div class="setting-row-control-slot">` で包みます（編集モードで操作だけを隠すため。この名前に CSS の規則はありません）。`SettingsField.svelte`（Disnans）は `.setting-row-control > div` を使うので、この包みは外せません |
+| 他の使い方 | `onclick`（行全体が ghost ボタン `.setting-row-button` になり、右端に `chevron-right` `.setting-row-chevron` が付く。読み上げの名前は `name`、`control` は状態表示など飾りだけにする）、`deleting` / `ondelete` / `deleteLabel`（編集モードの × ） |
+| 包み | 右側の操作は `<div class="setting-row-control-slot">` で包みます（編集モードで操作だけを隠すため）。`SettingsField.svelte`（Disnans）は `.setting-row-control > div` を使うので、この包みは外せません |
 
 ### Section
 
@@ -215,6 +216,15 @@ fillIcon(existingSvg, 'dice-5');                                                
 - 長押しで「編集モード」（振動で知らせる）。行を持ち上げて選択し、編集モードでは並べ替えも削除もすぐできる。リストの外のタップか Escape で終わる
 - 並びの保存は `onmove` で親が行う。行の中身は `row`（snippet）で渡し、第 2 引数で編集モードの状態と削除（`{ deleting, canRemove, remove }`）を受け取る
 - 振動は `setHaptics` で差し替えられます（既定は `navigator.vibrate`）。並べ替えの計算は `sortable.ts`（DOM を使わない関数。`moveItem` など）
+
+### スライド遷移
+
+`@3pino/ui-kit-web/slide.svelte` と `@3pino/ui-kit-web/slide`。切り替え前の要素を複製して重ねつつ、新しい中身を反対側から滑り込ませます。`PanelBar`（`.top-bar`）やスクロールバーは動かさず、実際の DOM も即座に切り替えます。
+
+- `watchTabSlide({ host, tab, order, vertical })`: ナビバーの切り替え。`vertical: () => !ui.isMobile` を渡すと、広い画面の左縦並び（`.nav-bar-side`）では縦、狭い画面の下タブでは横にスライドします
+- `watchSubSlide(key, depthOf, opts?)`: 設定の小項目や詳細画面への移動・戻り（横スライド）。`watchTabSlide` の内側では `host` を省略できます
+- `watchDirSlide({ dir, host, target, ready })`: フォルダ階層の上下移動（`dirSlideDirection`）
+- `captureSlideSnapshot` / `runSlideTransition`: 低水準のスナップショットと Web Animations 実行（`prefers-reduced-motion: reduce` では省略）
 
 ---
 

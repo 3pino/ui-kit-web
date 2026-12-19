@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
+import Keyboard from '@lucide/svelte/icons/keyboard';
 import SettingRow from './SettingRow.svelte';
 
 let instance: ReturnType<typeof mount> | undefined;
@@ -12,7 +13,7 @@ afterEach(async () => {
   target = undefined;
 });
 
-function render(props: { description?: string; control?: boolean } = {}) {
+function render(props: { description?: string; control?: boolean; icon?: typeof Keyboard; onclick?: () => void } = {}) {
   target = document.createElement('div');
   document.body.appendChild(target);
   instance = mount(SettingRow, {
@@ -20,6 +21,8 @@ function render(props: { description?: string; control?: boolean } = {}) {
     props: {
       name: '項目',
       description: props.description,
+      icon: props.icon,
+      onclick: props.onclick,
       ...(props.control === false ? {} : { control: createRawSnippet(() => ({ render: () => '<span>操作</span>' })) }),
     },
   });
@@ -27,27 +30,47 @@ function render(props: { description?: string; control?: boolean } = {}) {
   return target.querySelector<HTMLElement>('.setting-row')!;
 }
 
-// プラグインの ui.setting（lib/plugins/ui.ts）も同じ DOM を作る。折り返しは CSS（app.css）が受け持つので、DOM は 1 種類だけ
-describe('SettingRow の DOM の契約', () => {
-  it('名前と説明は info の中、操作は info の次に並ぶ', () => {
+// Disnans's plugin ui.setting relies on this exact DOM shape; wrapping is handled by CSS.
+describe('SettingRow DOM contract', () => {
+  it('places name and description inside info, followed by control', () => {
     const row = render({ description: '補足' });
     expect([...row.children].map((el) => el.className)).toEqual(['setting-row-info', 'setting-row-control']);
     expect(row.querySelector('.setting-row-info > .setting-row-name')?.textContent).toBe('項目');
     expect(row.querySelector('.setting-row-info > .setting-row-description')?.textContent).toBe('補足');
+    expect(row.querySelector('.setting-row-chevron')).toBeNull();
   });
 
-  it('説明がなければ説明の要素を作らない', () => {
+  it('omits description element when description is undefined', () => {
     expect(render().querySelector('.setting-row-description')).toBeNull();
   });
 
-  it('操作がなければ control を作らない', () => {
+  it('omits control container when neither control nor onclick is given', () => {
     expect(render({ control: false }).querySelector('.setting-row-control')).toBeNull();
+  });
+
+  it('orders clickable rows left-to-right: optional icon, label info, optional control slot, and chevron-right', () => {
+    const plain = render({ control: false, onclick: () => {} });
+    expect(plain.tagName).toBe('BUTTON');
+    expect(plain.querySelector('.setting-row-icon')).toBeNull();
+    expect([...plain.children].map((el) => el.className)).toEqual(['setting-row-info', 'setting-row-control']);
+    const chevron = plain.querySelector('.setting-row-control > svg.setting-row-chevron');
+    expect(chevron).not.toBeNull();
+    expect(chevron?.getAttribute('aria-hidden')).toBe('true');
+
+    target?.remove();
+    void unmount(instance!);
+
+    const withIconAndPill = render({ icon: Keyboard, control: true, onclick: () => {} });
+    expect(withIconAndPill.firstElementChild?.classList.contains('setting-row-icon')).toBe(true);
+    const controlKids = [...withIconAndPill.querySelector('.setting-row-control')!.children];
+    expect(controlKids[0].classList.contains('setting-row-control-slot')).toBe(true);
+    expect(controlKids[1].classList.contains('setting-row-chevron')).toBe(true);
   });
 });
 
-// 編集モード: 操作部品（control）は残して隠し、× をその上に重ねる（行の高さを変えないため）。ondelete が無い行は × を出さない
-describe('SettingRow の編集モード', () => {
-  function renderDeleting(props: { deleting: boolean; ondelete?: () => void }) {
+// Editing mode: hide controls in place to preserve row height and overlay the remove button on top.
+describe('SettingRow editing mode', () => {
+  function renderDeleting(props: { deleting: boolean; ondelete?: () => void; onclick?: () => void }) {
     target = document.createElement('div');
     document.body.appendChild(target);
     instance = mount(SettingRow, {
@@ -63,32 +86,33 @@ describe('SettingRow の編集モード', () => {
     return target.querySelector<HTMLElement>('.setting-row')!;
   }
 
-  it('編集モードでないときは、操作部品をそのまま出す（隠さない・× は出さない）', () => {
+  it('shows control normally when not in editing mode', () => {
     const row = renderDeleting({ deleting: false, ondelete: () => {} });
     expect(row.querySelector('.ctl')).not.toBeNull();
     expect(row.querySelector('.setting-row-control-hidden')).toBeNull();
     expect(row.querySelector('.setting-row-delete')).toBeNull();
   });
 
-  it('編集モードでは、操作部品を隠したまま残し（高さを保つ）、その上に × を出して、押すと ondelete を呼ぶ', () => {
+  it('hides control and chevron in place during editing mode and invokes ondelete when remove is clicked', () => {
     let called = 0;
-    const row = renderDeleting({ deleting: true, ondelete: () => called++ });
+    const row = renderDeleting({ deleting: true, ondelete: () => called++, onclick: () => {} });
     expect(row.querySelector('.ctl')).not.toBeNull();
     expect(row.querySelector('.setting-row-control-hidden .ctl')).not.toBeNull();
+    expect(row.querySelector('.setting-row-chevron.setting-row-control-hidden')).not.toBeNull();
     const btn = row.querySelector<HTMLButtonElement>('.setting-row-control .setting-row-delete');
     expect(btn?.getAttribute('aria-label')).toBe('項目を外す');
     btn!.click();
     expect(called).toBe(1);
   });
 
-  it('編集モードでも、削除できない行（ondelete なし）は × を出さず、操作部品だけ隠す', () => {
+  it('hides control without rendering remove button when ondelete is omitted', () => {
     const row = renderDeleting({ deleting: true });
     expect(row.querySelector('.setting-row-control-hidden .ctl')).not.toBeNull();
     expect(row.querySelector('.setting-row-delete')).toBeNull();
   });
 });
 
-describe('押せる行のフォーカス（サブページから戻っても明るい色のまま残さない）', () => {
+describe('SettingRow clickable focus handling', () => {
   function renderButton(onclick: () => void) {
     target = document.createElement('div');
     document.body.appendChild(target);
@@ -96,7 +120,7 @@ describe('押せる行のフォーカス（サブページから戻っても明�
     flushSync();
     return target.querySelector<HTMLButtonElement>('button.setting-row-button')!;
   }
-  it('ポインター（指・マウス）で押したら、押した処理を呼んでフォーカスを外す', () => {
+  it('blurs after pointer activation so returning from a subpage does not leave focus highlight', () => {
     const onclick = vi.fn();
     const b = renderButton(onclick);
     b.focus();
@@ -105,7 +129,7 @@ describe('押せる行のフォーカス（サブページから戻っても明�
     expect(onclick).toHaveBeenCalledOnce();
     expect(document.activeElement).not.toBe(b);
   });
-  it('キーボード（detail 0）で押したら、フォーカスを保つ', () => {
+  it('preserves focus on keyboard activation (detail 0)', () => {
     const onclick = vi.fn();
     const b = renderButton(onclick);
     b.focus();

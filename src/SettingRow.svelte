@@ -1,15 +1,17 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import ChevronRight from '@lucide/svelte/icons/chevron-right';
+  import X from '@lucide/svelte/icons/x';
   import Icon from './Icon.svelte';
   import IconButton from './IconButton.svelte';
-  import X from '@lucide/svelte/icons/x';
   import type { IconRef } from './icons.svelte';
 
-  // 設定の1行。左にアイコン（任意）・名前と説明、右に操作（control）を置く。
-  // 見た目はグローバルの .setting-row（@3pino/design-system の components.css）。プラグイン向けの ui.setting は、本体がこの部品を載せて作る
-  // 配置は app.css の .setting-row（名前と操作は、幅があれば同じ段。足りないときだけ操作を下の段へ回す）。プラグイン向けの ui.setting も同じ部品
-  // onclick を渡すと、行全体が1つの ghost ボタンになる（名前が読み上げの名前。control は飾りだけにする。中にボタンは置けない）
-  // deleting のとき（編集モード）は、操作部品（control）を隠したまま残し、その上に × を重ねる（行の高さを変えないため）。ondelete が無い行は × を出さない
+  // One setting row: optional left icon, name and description, and right-hand control.
+  // Styled by global `.setting-row` (@3pino/design-system components.css).
+  // Passing `onclick` makes the entire row a ghost button and appends a `chevron-right` icon at the right edge
+  // (`name` is the accessible label; `control` should only hold non-interactive status indicators).
+  // When `deleting` is true (editing mode), controls and chevron stay in the DOM with `visibility: hidden`
+  // so row height does not jump, and an `x` button overlays on top when `ondelete` is provided.
   let {
     name,
     description,
@@ -23,17 +25,17 @@
   }: {
     name: string;
     description?: string;
-    /** 名前の左に出すアイコン（名前か Svelte の部品） */
+    /** Optional icon shown to the left of the label (icon name or Svelte component). */
     icon?: IconRef;
     class?: string;
     control?: Snippet;
-    /** 行全体を押せるボタンにする。押したときに呼ばれる */
+    /** Makes the whole row a clickable button and renders a trailing chevron-right. */
     onclick?: () => void;
-    /** 編集モード（リストで長押しすると入る） */
+    /** Editing mode (entered on long press in a list). */
     deleting?: boolean;
-    /** 編集モードの × を押したとき。省くと × は出ない（削除できない項目） */
+    /** Called when the editing-mode remove button is pressed; omit for non-removable items. */
     ondelete?: () => void;
-    /** × の読み上げの名前 */
+    /** Accessible label for the remove button. */
     deleteLabel?: string;
   } = $props();
 </script>
@@ -44,9 +46,10 @@
     <div class="setting-row-name">{name}</div>
     {#if description}<div class="setting-row-description">{description}</div>{/if}
   </div>
-  {#if control || (deleting && ondelete)}
+  {#if control || onclick || (deleting && ondelete)}
     <div class="setting-row-control">
       {#if control}<div class="setting-row-control-slot" class:setting-row-control-hidden={deleting}>{@render control()}</div>{/if}
+      {#if onclick}<ChevronRight size={18} class="icon setting-row-chevron{deleting ? ' setting-row-control-hidden' : ''}" aria-hidden="true" />{/if}
       {#if deleting && ondelete}
         <IconButton label={deleteLabel ?? '削除'} class="setting-row-delete" onclick={ondelete}>
           <X size={16} />
@@ -56,7 +59,7 @@
   {/if}
 {/snippet}
 
-<!-- ポインターで押したときはフォーカスを外す（サブページへ行って戻ったとき、行が明るい色のままにならないように）。キーボードの操作（detail 0）では外さない -->
+<!-- Blur on pointer click so returning from a subpage does not leave the row highlighted; keep focus for keyboard activation (detail 0). -->
 {#if onclick}
   <button
     type="button"

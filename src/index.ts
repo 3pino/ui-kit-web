@@ -23,3 +23,4 @@ export { BRAND_ALIASES, BRAND_ICONS, brandCanonical, defineBrandIcons } from './
 export { setHaptics, vibrate, type Vibrate } from './haptics';
 export { SWIPE_LOCK_PX, swipeAxis, type SwipeAxis } from './gesture';
 export * from './sortable';
+export * from './slide';

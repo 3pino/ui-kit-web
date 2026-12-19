@@ -1,6 +1,6 @@
 {
   "name": "@3pino/ui-kit-web",
-  "version": "0.3.15",
+  "version": "0.4.0",
   "description": "3pino のアプリ共通の UI 部品。Svelte 5 の部品。見た目は @3pino/design-system のクラス",
   "license": "MIT",
   "type": "module",
@@ -24,6 +24,12 @@
     "./sortable": "./src/sortable.ts",
     "./gesture": "./src/gesture.ts",
     "./haptics": "./src/haptics.ts",
+    "./slide": "./src/slide.ts",
+    "./slide.svelte": {
+      "types": "./src/slide.svelte.ts",
+      "svelte": "./src/slide.svelte.ts",
+      "default": "./src/slide.svelte.ts"
+    },
     "./*": "./src/*",
     "./package.json": "./package.json"
   },
@@ -38,13 +44,13 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@3pino/design-system": ">=0.4.4",
+    "@3pino/design-system": ">=0.6.0",
     "@lucide/svelte": "^1.53.0",
     "lucide": "^1.53.0",
     "svelte": "^5.57.0"
   },
   "devDependencies": {
-    "@3pino/design-system": "github:3pino/design-system#v0.4.4",
+    "@3pino/design-system": "github:3pino/design-system#v0.6.0",
     "@lucide/svelte": "^1.53.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@tsconfig/svelte": "^5.0.8",
