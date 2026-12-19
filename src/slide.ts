@@ -43,6 +43,34 @@ export type SlideSnapshot = {
 };
 
 const activeCleanups = new WeakMap<HTMLElement, () => void>();
+const overflowLocks = new WeakMap<HTMLElement, Partial<Record<SlideAxis, { users: number; restore: () => void }>>>();
+
+function lockSlideOverflow(el: HTMLElement, axis: SlideAxis, isHost = false): (() => void) | undefined {
+  const prop = axis === 'x' ? 'overflow-x' : 'overflow-y';
+  const locks = overflowLocks.get(el) ?? {};
+  let lock = locks[axis];
+  if (!lock) {
+    if (!isHost && getComputedStyle(el).getPropertyValue(prop) !== 'auto') return;
+    const overflows = axis === 'x' ? el.scrollWidth > el.clientWidth : el.scrollHeight > el.clientHeight;
+    if (overflows) return;
+    const value = el.style.getPropertyValue(prop);
+    const priority = el.style.getPropertyPriority(prop);
+    lock = { users: 0, restore: () => el.style.setProperty(prop, value, priority) };
+    locks[axis] = lock;
+    overflowLocks.set(el, locks);
+    el.style.setProperty(prop, 'hidden', priority);
+  }
+  const acquired = lock;
+  acquired.users += 1;
+  return () => {
+    acquired.users -= 1;
+    if (acquired.users === 0) {
+      acquired.restore();
+      delete locks[axis];
+      if (!locks.x && !locks.y) overflowLocks.delete(el);
+    }
+  };
+}
 
 function normalizeTargets(targets: SlideTargets): HTMLElement[] {
   if (!targets) return [];
@@ -157,15 +185,18 @@ export function runSlideTransition(
   activeCleanups.get(host)?.();
 
   const prevPos = host.style.position;
-  const prevOverflowX = host.style.overflowX;
-  const prevOverflowY = host.style.overflowY;
   const changedPos = getComputedStyle(host).position === 'static';
-  // Lock non-overflowing axes during translation to prevent transient scrollbar appearance/jitter.
-  const lockX = host.scrollWidth <= host.clientWidth;
-  const lockY = host.scrollHeight <= host.clientHeight;
   if (changedPos) host.style.position = 'relative';
-  if (lockX) host.style.overflowX = 'hidden';
-  if (lockY) host.style.overflowY = 'hidden';
+
+  // A transform can extend the scrollable area even though the layout width did not change.
+  const unlockScrollbars = [lockSlideOverflow(host, 'x', true), lockSlideOverflow(host, 'y', true)];
+  const innerAncestors = new Set<HTMLElement>();
+  for (const target of list) {
+    for (let el = target.parentElement; el && el !== host && host.contains(el); el = el.parentElement) {
+      innerAncestors.add(el);
+    }
+  }
+  for (const el of innerAncestors) unlockScrollbars.push(lockSlideOverflow(el, axis));
 
   const topBar = host.querySelector<HTMLElement>(':scope > .top-bar, :scope > .page > .top-bar');
   const prevBarStyles = topBar
@@ -198,8 +229,7 @@ export function runSlideTransition(
     overlay?.remove();
     overlay = null;
     if (changedPos) host.style.position = prevPos;
-    if (lockX) host.style.overflowX = prevOverflowX;
-    if (lockY) host.style.overflowY = prevOverflowY;
+    for (const unlock of unlockScrollbars) unlock?.();
     if (topBar && prevBarStyles) {
       topBar.style.position = prevBarStyles.position;
       topBar.style.zIndex = prevBarStyles.zIndex;

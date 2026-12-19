@@ -123,4 +123,35 @@ describe('slide transition helpers', () => {
     expect(host.style.overflowX).toBe('');
     host.remove();
   });
+
+  it('suppresses temporary scrollbars on inner scrollers without hiding real overflow', () => {
+    const host = document.createElement('main');
+    host.innerHTML = `
+      <section style="overflow-x: auto; overflow-y: auto">
+        <div></div><div></div>
+      </section>
+      <section style="overflow-x: auto; overflow-y: auto"><div></div></section>
+    `;
+    const [fits, overflows] = [...host.querySelectorAll('section')];
+    Object.defineProperties(fits, { clientWidth: { value: 400 }, scrollWidth: { value: 400 } });
+    Object.defineProperties(overflows, { clientWidth: { value: 400 }, scrollWidth: { value: 500 } });
+    const targets = [...host.querySelectorAll<HTMLDivElement>('section > div')];
+    const anims = targets.map((target) => {
+      const anim = { onfinish: null as (() => void) | null, oncancel: null as (() => void) | null, cancel: vi.fn() };
+      target.animate = vi.fn().mockReturnValue(anim);
+      return anim;
+    });
+    document.body.appendChild(host);
+
+    runSlideTransition(host, targets, null, 1);
+    expect(fits.style.overflowX).toBe('hidden');
+    expect(fits.style.overflowY).toBe('auto');
+    expect(overflows.style.overflowX).toBe('auto');
+    anims[0].onfinish?.();
+    anims[1].oncancel?.();
+    expect(fits.style.overflowX).toBe('hidden');
+    anims[2].onfinish?.();
+    expect(fits.style.overflowX).toBe('auto');
+    host.remove();
+  });
 });
