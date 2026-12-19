@@ -43,33 +43,17 @@ export type SlideSnapshot = {
 };
 
 const activeCleanups = new WeakMap<HTMLElement, () => void>();
-const overflowLocks = new WeakMap<HTMLElement, Partial<Record<SlideAxis, { users: number; restore: () => void }>>>();
 
-function lockSlideOverflow(el: HTMLElement, axis: SlideAxis, isHost = false): (() => void) | undefined {
+function canTranslateLiveContent(target: HTMLElement, axis: SlideAxis): boolean {
   const prop = axis === 'x' ? 'overflow-x' : 'overflow-y';
-  const locks = overflowLocks.get(el) ?? {};
-  let lock = locks[axis];
-  if (!lock) {
-    if (!isHost && getComputedStyle(el).getPropertyValue(prop) !== 'auto') return;
-    const overflows = axis === 'x' ? el.scrollWidth > el.clientWidth : el.scrollHeight > el.clientHeight;
-    if (overflows) return;
-    const value = el.style.getPropertyValue(prop);
-    const priority = el.style.getPropertyPriority(prop);
-    lock = { users: 0, restore: () => el.style.setProperty(prop, value, priority) };
-    locks[axis] = lock;
-    overflowLocks.set(el, locks);
-    el.style.setProperty(prop, 'hidden', priority);
+  const root = target.ownerDocument.documentElement;
+  for (let el = target.parentElement; el; el = el.parentElement) {
+    const overflow = getComputedStyle(el).getPropertyValue(prop);
+    if (overflow === 'auto' || overflow === 'scroll' || overflow === 'overlay') return false;
+    // The document viewport can scroll even when root overflow is visible (the default).
+    if (el === root && overflow !== 'hidden' && overflow !== 'clip') return false;
   }
-  const acquired = lock;
-  acquired.users += 1;
-  return () => {
-    acquired.users -= 1;
-    if (acquired.users === 0) {
-      acquired.restore();
-      delete locks[axis];
-      if (!locks.x && !locks.y) overflowLocks.delete(el);
-    }
-  };
+  return true;
 }
 
 function normalizeTargets(targets: SlideTargets): HTMLElement[] {
@@ -167,9 +151,9 @@ export function captureSlideSnapshot(host: HTMLElement | undefined, targets: Sli
 }
 
 /**
- * Slides the old snapshot ghost out within `host`'s viewport while sliding the new target element(s) in from
- * the opposite side. The host itself (scrollbars, borders, PanelBar) stays stationary and the live DOM switches
- * immediately without delaying focus or pointer interaction.
+ * Slides the old snapshot out within `host`'s viewport. The new content slides in where that does not affect
+ * scrollable overflow; otherwise it fades in place. The live DOM switches immediately without delaying focus
+ * or pointer interaction.
  */
 export function runSlideTransition(
   host: HTMLElement | undefined,
@@ -187,16 +171,6 @@ export function runSlideTransition(
   const prevPos = host.style.position;
   const changedPos = getComputedStyle(host).position === 'static';
   if (changedPos) host.style.position = 'relative';
-
-  // A transform can extend the scrollable area even though the layout width did not change.
-  const unlockScrollbars = [lockSlideOverflow(host, 'x', true), lockSlideOverflow(host, 'y', true)];
-  const innerAncestors = new Set<HTMLElement>();
-  for (const target of list) {
-    for (let el = target.parentElement; el && el !== host && host.contains(el); el = el.parentElement) {
-      innerAncestors.add(el);
-    }
-  }
-  for (const el of innerAncestors) unlockScrollbars.push(lockSlideOverflow(el, axis));
 
   const topBar = host.querySelector<HTMLElement>(':scope > .top-bar, :scope > .page > .top-bar');
   const prevBarStyles = topBar
@@ -229,7 +203,6 @@ export function runSlideTransition(
     overlay?.remove();
     overlay = null;
     if (changedPos) host.style.position = prevPos;
-    for (const unlock of unlockScrollbars) unlock?.();
     if (topBar && prevBarStyles) {
       topBar.style.position = prevBarStyles.position;
       topBar.style.zIndex = prevBarStyles.zIndex;
@@ -310,13 +283,15 @@ export function runSlideTransition(
 
   for (const target of list) {
     if (typeof target.animate !== 'function') continue;
-    const ta = target.animate(
-      [
-        { transform: `${fn}(${dir * SLIDE_PX}px)`, opacity: 0.45 },
-        { transform: `${fn}(0)`, opacity: 1 },
-      ],
-      { duration: SLIDE_MS, easing: 'ease-out' },
-    );
+    // Translate only when it cannot create a scrollbar. Never lock overflow based on the initial
+    // size: content can start overflowing while the animation is in progress.
+    const frames = canTranslateLiveContent(target, axis)
+      ? [
+          { transform: `${fn}(${dir * SLIDE_PX}px)`, opacity: 0.45 },
+          { transform: `${fn}(0)`, opacity: 1 },
+        ]
+      : [{ opacity: 0.45 }, { opacity: 1 }];
+    const ta = target.animate(frames, { duration: SLIDE_MS, easing: 'ease-out' });
     anims.push(ta);
     remaining += 1;
     ta.onfinish = finishAnim;
