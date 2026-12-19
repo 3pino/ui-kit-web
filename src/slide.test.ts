@@ -135,7 +135,7 @@ describe('slide transition helpers', () => {
     const [fits, overflows] = [...host.querySelectorAll('section')];
     Object.defineProperties(fits, { clientWidth: { value: 400 }, scrollWidth: { value: 400 } });
     Object.defineProperties(overflows, { clientWidth: { value: 400 }, scrollWidth: { value: 500 } });
-    const targets = [...host.querySelectorAll('section > div')];
+    const targets = [...host.querySelectorAll<HTMLDivElement>('section > div')];
     const anims = targets.map((target) => {
       const anim = { onfinish: null as (() => void) | null, oncancel: null as (() => void) | null, cancel: vi.fn() };
       target.animate = vi.fn().mockReturnValue(anim);
