@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   captureSlideSnapshot,
   dirSlideDirection,
@@ -9,6 +9,10 @@ import {
 } from './slide';
 
 describe('slide transition helpers', () => {
+  afterEach(() => {
+    document.documentElement.style.removeProperty('overflow-y');
+    document.body.replaceChildren();
+  });
   it('computes hierarchical and step slide directions', () => {
     expect(dirSlideDirection('C:', 'C:/Users/me/Desktop')).toBe(1);
     expect(dirSlideDirection('C:/Users/me/Desktop', 'C:')).toBe(-1);
@@ -44,7 +48,8 @@ describe('slide transition helpers', () => {
     expect(pageSlideTargets(tableHost).map((el) => el.className)).toEqual(['page-head', 'page-body']);
   });
 
-  it('slides horizontal and vertical axes inside an overlay without animating the host', () => {
+  it('slides both layers when vertical viewport overflow is already clipped', () => {
+    document.documentElement.style.overflowY = 'hidden';
     const host = document.createElement('div');
     const target = document.createElement('div');
     target.innerHTML = '<input id="dup" value="init" />';
@@ -95,16 +100,14 @@ describe('slide transition helpers', () => {
     host.remove();
   });
 
-  it('locks only non-overflowing axes during transition to prevent transient scrollbar jitter', () => {
+  it('leaves host scrollbars under browser control, including on the other axis', () => {
     const host = document.createElement('div');
     const target = document.createElement('ul');
     host.appendChild(target);
     document.body.appendChild(host);
 
-    Object.defineProperty(host, 'clientWidth', { value: 400, configurable: true });
-    Object.defineProperty(host, 'scrollWidth', { value: 400, configurable: true });
-    Object.defineProperty(host, 'clientHeight', { value: 300, configurable: true });
-    Object.defineProperty(host, 'scrollHeight', { value: 800, configurable: true });
+    host.style.overflowX = 'auto';
+    host.style.overflowY = 'scroll';
 
     const makeAnim = () => ({ onfinish: null as (() => void) | null, oncancel: null as (() => void) | null, cancel: vi.fn() });
     const targetAnimate = vi.fn(makeAnim);
@@ -115,43 +118,45 @@ describe('slide transition helpers', () => {
     (snap.ghost as unknown as { animate: unknown }).animate = ghostAnimate;
 
     runSlideTransition(host, target, snap, 1, 'x');
-    expect(host.style.overflowX).toBe('hidden');
-    expect(host.style.overflowY).toBe('');
+    expect(targetAnimate.mock.calls[0]).toEqual([
+      [{ opacity: 0.45 }, { opacity: 1 }],
+      { duration: 180, easing: 'ease-out' },
+    ]);
+    expect(host.style.overflowX).toBe('auto');
+    expect(host.style.overflowY).toBe('scroll');
 
     ghostAnimate.mock.results[0].value.onfinish?.();
     targetAnimate.mock.results[0].value.onfinish?.();
-    expect(host.style.overflowX).toBe('');
+    expect(host.style.overflowX).toBe('auto');
+    expect(host.style.overflowY).toBe('scroll');
     host.remove();
   });
 
-  it('suppresses temporary scrollbars on inner scrollers without hiding real overflow', () => {
+  it.each(['x', 'y'] as const)('does not lock an inner scroller that may start overflowing during a %s slide', (axis) => {
     const host = document.createElement('main');
-    host.innerHTML = `
-      <section style="overflow-x: auto; overflow-y: auto">
-        <div></div><div></div>
-      </section>
-      <section style="overflow-x: auto; overflow-y: auto"><div></div></section>
-    `;
-    const [fits, overflows] = [...host.querySelectorAll('section')];
-    Object.defineProperties(fits, { clientWidth: { value: 400 }, scrollWidth: { value: 400 } });
-    Object.defineProperties(overflows, { clientWidth: { value: 400 }, scrollWidth: { value: 500 } });
-    const targets = [...host.querySelectorAll<HTMLDivElement>('section > div')];
-    const anims = targets.map((target) => {
-      const anim = { onfinish: null as (() => void) | null, oncancel: null as (() => void) | null, cancel: vi.fn() };
-      target.animate = vi.fn().mockReturnValue(anim);
-      return anim;
-    });
+    host.innerHTML = '<section style="overflow-x: auto; overflow-y: auto"><div></div></section>';
+    const scroller = host.querySelector('section')!;
+    const target = scroller.querySelector('div')!;
     document.body.appendChild(host);
 
-    runSlideTransition(host, targets, null, 1);
-    expect(fits.style.overflowX).toBe('hidden');
-    expect(fits.style.overflowY).toBe('auto');
-    expect(overflows.style.overflowX).toBe('auto');
-    anims[0].onfinish?.();
-    anims[1].oncancel?.();
-    expect(fits.style.overflowX).toBe('hidden');
-    anims[2].onfinish?.();
-    expect(fits.style.overflowX).toBe('auto');
-    host.remove();
+    let overflow = false;
+    Object.defineProperties(scroller, {
+      clientWidth: { value: 400 }, scrollWidth: { get: () => (overflow ? 500 : 400) },
+      clientHeight: { value: 300 }, scrollHeight: { get: () => (overflow ? 500 : 300) },
+    });
+    const anim = { onfinish: null as (() => void) | null, oncancel: null as (() => void) | null, cancel: vi.fn() };
+    const targetAnimate = vi.fn().mockReturnValue(anim);
+    target.animate = targetAnimate;
+
+    runSlideTransition(host, target, null, 1, axis);
+    expect(targetAnimate).toHaveBeenCalledWith([{ opacity: 0.45 }, { opacity: 1 }], expect.anything());
+    expect(scroller.style.overflowX).toBe('auto');
+    expect(scroller.style.overflowY).toBe('auto');
+    overflow = true;
+    expect(scroller.style.overflowX).toBe('auto');
+    expect(scroller.style.overflowY).toBe('auto');
+    anim.oncancel?.();
+    expect(scroller.style.overflowX).toBe('auto');
+    expect(scroller.style.overflowY).toBe('auto');
   });
 });
