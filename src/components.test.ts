@@ -15,6 +15,7 @@ import Section from './Section.svelte';
 import Slider from './Slider.svelte';
 import StatusLine from './StatusLine.svelte';
 import SuggestList from './SuggestList.svelte';
+import { reactive } from './test-support/reactive.svelte';
 
 const LUCIDE = {
   X: [['path', { d: 'M2 2' }]],
@@ -442,6 +443,49 @@ describe('SuggestList', () => {
     flushSync();
     await Promise.resolve();
     expect(spies[2]).not.toHaveBeenCalled();
+  });
+
+  it('マウスで選んだ候補は、並びが変わってもスクロールで追わない。別の候補が選ばれたら追う', async () => {
+    const host = document.body.appendChild(document.createElement('div'));
+    const state = reactive({ items: users, index: 0 });
+    const app = mount(SuggestList<U>, {
+      target: host,
+      props: {
+        ...props(),
+        get items() {
+          return state.items;
+        },
+        get index() {
+          return state.index;
+        },
+        set index(v: number) {
+          state.index = v;
+        },
+      },
+    });
+    cleanups.push(() => void unmount(app as never));
+    const settle = async (): Promise<void> => {
+      flushSync();
+      await new Promise((r) => setTimeout(r, 0));
+    };
+    await settle();
+    const scrolled = vi.fn();
+    const spy = (): void => {
+      for (const li of host.querySelectorAll<HTMLElement>('li')) li.scrollIntoView = () => scrolled(li.textContent?.trim());
+    };
+    spy();
+    host.querySelectorAll('button')[1].dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    await settle();
+    // 答えが届いて並びが変わった（選んだ候補は同じ位置にある）
+    state.items = [...users];
+    flushSync();
+    spy();
+    await settle();
+    expect(scrolled).not.toHaveBeenCalled();
+    // 外から別の候補を選んだ
+    state.index = 2;
+    await settle();
+    expect(scrolled).toHaveBeenLastCalledWith('ちい');
   });
 });
 

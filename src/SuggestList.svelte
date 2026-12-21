@@ -27,19 +27,20 @@
   } = $props();
 
   let listEl: HTMLUListElement | undefined = $state();
-  let hoverIndex: number | null = null;
-  let prevItems: readonly T[] | undefined;
+  /** マウスで選んだ候補のキー。キーで選ぶまで、この候補はスクロールで追わない */
+  let hoverKey: string | null = null;
+  const selectedKey = (): string | null => (items[index] === undefined ? null : key(items[index]));
 
-  // キー操作や外からの選択変更で、選ばれた候補が見切れないように追従する（マウス移動ではスクロールさせない）
+  // キー操作や外からの選択変更で、選ばれた候補が見切れないように追従する。
+  // マウスで選んだ候補は追わない（ホイールで動かしている最中に、並びが変わっても、引き戻さない）
   $effect(() => {
-    const idx = index;
-    const curItems = items;
-    const itemsChanged = prevItems !== undefined && curItems !== prevItems;
-    prevItems = curItems;
-    if (!itemsChanged && hoverIndex === idx) return;
-    hoverIndex = null;
+    void index;
+    void items;
+    const k = selectedKey();
+    if (k !== null && k === hoverKey) return;
+    hoverKey = null;
     void tick().then(() => {
-      if (hoverIndex === index) return;
+      if (hoverKey !== null && hoverKey === selectedKey()) return;
       listEl?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest' });
     });
   });
@@ -50,7 +51,7 @@
     if (n === 0) return false;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      hoverIndex = null;
+      hoverKey = null;
       index = (index + (e.key === 'ArrowDown' ? 1 : n - 1)) % n;
       return true;
     }
@@ -79,7 +80,7 @@
         onmousemove={() => {
           // マウスが乗った候補を、選択中にする（動かしたときだけ。キーで選んでいる最中に、止まったマウスで取られない）
           if (index !== i) {
-            hoverIndex = i;
+            hoverKey = key(it);
             index = i;
           }
         }}
