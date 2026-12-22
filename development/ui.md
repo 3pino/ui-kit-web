@@ -1,6 +1,8 @@
 # UI 部品
 
-3pino Works（Disnans・Fixplor・Offsave）のアプリと、共通の部品（app-kit-web・viewer-kit-web・explorer-kit）が使う、Svelte 5 の UI 部品です。
+最終更新: v0.4.3
+
+[3pino Works](https://github.com/3pino/works) のアプリと、共通の部品（app-kit-web・viewer-kit-web・explorer-kit）が使う、Svelte 5 の UI 部品です。
 
 ```svelte
 import Button from '@3pino/ui-kit-web/Button.svelte'
@@ -44,7 +46,7 @@ off();                                                                          
 fillIcon(existingSvg, 'dice-5');                                                  // 既存の <svg> の中身を入れ替える
 ```
 
-- 登録の SVG は `<script>`・イベント属性・`javascript:` のリンクを取り除いて取り込みます
+- 文字列で登録した SVG は `<script>`・`<foreignObject>`・イベント属性・`javascript:` のリンクを取り除いて取り込みます（`IconDef` を直接渡した場合は取り除きません）
 - 名前に使える文字は、英数字・ハイフン・コロン・アンダースコア（`ICON_NAME_RE`）
 - 名前の検索方法を差し替える（Lucide でなく自前のアイコン集を使う）には `setIconResolver`（[下](#部品の外から決めること)）
 
@@ -66,15 +68,15 @@ fillIcon(existingSvg, 'dice-5');                                                
 | --- | --- |
 | クラス | `.btn`（`.primary` / `.danger` / `.ghost` / `.btn-icon-only`） |
 | Svelte | `<Button variant="primary" icon={Upload} onclick={...}>配布</Button>`。`type` の既定は `button`（送信は `type="submit"`）。他の属性はそのまま `<button>` に渡る |
-| 中身 | アイコン（文字つきは 15px、アイコンだけは 18px）→ 文字 |
-| 状態 | `variant`: `default` / `primary` / `danger` / `ghost`（枠も背景もなく、ホバーで背景に色が付く）。`disabled`。中身（文字）がなくて `icon` だけなら `.btn-icon-only`（正方形。`label` が必須） |
+| 中身 | アイコン（文字つきは 15px、アイコンのみは 18px）→ 文字 |
+| 状態 | `variant`: `default` / `primary` / `danger` / `ghost`（枠も背景もなく、ホバーで背景に色が付く）。`disabled`。中身（文字）がなくて `icon` のみなら `.btn-icon-only`（正方形。`label` が必須） |
 
 ### IconButton
 
 | | |
 | --- | --- |
 | クラス | `.icon-btn`（`.active`） |
-| Svelte | `<IconButton label="閉じる" icon={X} onclick={...} />`、または中身にアイコンを書く。枠のないアイコンだけのボタン。`label` は `aria-label`（必須） |
+| Svelte | `<IconButton label="閉じる" icon={X} onclick={...} />`、または中身にアイコンを書く。枠のないアイコンのみのボタン。`label` は `aria-label`（必須）。`iconSize` の既定は 18 |
 | 状態 | `active`（押されている） |
 
 ### Toggle
@@ -104,9 +106,9 @@ fillIcon(existingSvg, 'dice-5');                                                
 
 | | |
 | --- | --- |
-| クラス | `.nav-bar` / `.nav-bar-item`（`-selected`） / `-item-icon` / `-item-badge`（`.badge` も付く） / `-item-label` |
+| クラス | `.nav-bar` / `.nav-bar-item`（`-selected`） / `-item-icon` / `-item-badge`（`.badge` も付く） / `-item-alert` / `-item-label` |
 | Svelte | `<NavBar items={[{ id, label, icon, badge?, alert? }]} selected={...} label="メニュー" onselect={...} />`。広い画面では `class="nav-bar-side"` を足すと左に縦に並ぶ。選択は親が持つ |
-| 状態 | 選択中は `.nav-bar-item-selected` と `aria-current="page"`。`badge` が 0・空文字列・`null`・未指定なら出さない。アイコンは 22px。`alert`（新しいものがあることを示す点）は Svelte だけ |
+| 状態 | 選択中は `.nav-bar-item-selected` と `aria-current="page"`。`badge` が 0・空文字列・`null`・未指定なら出さない。アイコンは 22px。`alert`（読み上げ用の文言）を渡すと、新しいものがあることを示す点を出す |
 
 ### Divider
 
@@ -119,10 +121,10 @@ fillIcon(existingSvg, 'dice-5');                                                
 
 | | |
 | --- | --- |
-| クラス | `.setting-row` / `-icon` / `-info` / `-name` / `-description` / `-control` / `-chevron` |
+| クラス | `.setting-row` / `-button` / `-icon` / `-info` / `-name` / `-description` / `-control` / `-control-slot` / `-control-hidden` / `-chevron` / `-delete` |
 | Svelte | `<SettingRow name="..." description="..." icon="..."> {#snippet control()}<Toggle ... />{/snippet} </SettingRow>` |
-| 他の使い方 | `onclick`（行全体が ghost ボタン `.setting-row-button` になり、右端に `chevron-right` `.setting-row-chevron` が付く。読み上げの名前は `name`、`control` は状態表示など飾りだけにする）、`deleting` / `ondelete` / `deleteLabel`（編集モードの × ） |
-| 包み | 右側の操作は `<div class="setting-row-control-slot">` で包みます（編集モードで操作だけを隠すため）。`SettingsField.svelte`（Disnans）は `.setting-row-control > div` を使うので、この包みは外せません |
+| 他の使い方 | `onclick`（行全体が ghost ボタン `.setting-row-button` になり、右端に `chevron-right` `.setting-row-chevron` が付く。読み上げの名前は `name`、`control` は状態表示など飾りのみにする）、`deleting` / `ondelete` / `deleteLabel`（編集モードの ×。`deleteLabel` の既定は「削除」） |
+| 包み | 右側の操作は `<div class="setting-row-control-slot">` で包みます（編集モードで操作のみを隠すため） |
 
 ### Section
 
@@ -130,7 +132,7 @@ fillIcon(existingSvg, 'dice-5');                                                
 | --- | --- |
 | クラス | `.setting-section` / `-divider`（`<hr class="divider setting-section-divider">`） / `-title`（`<h2>`） |
 | Svelte | `<Section title="通知">...</Section>` |
-| 状態 | 区切り線は、前にもセクションがあるときだけ出る（CSS）。中身の縦の間隔は 10px |
+| 状態 | 区切り線は、前にもセクションがあるときのみ出る（CSS）。中身の縦の間隔は 10px |
 
 ### StatusLine
 
@@ -150,7 +152,7 @@ fillIcon(existingSvg, 'dice-5');                                                
 
 ### Menu / MenuItem
 
-`.menu` / `.menu-backdrop` / `.menu-item`（`.menu-item-danger`）。
+`.menu` / `.menu-backdrop` / `.menu-item`（`.menu-item-danger`） / `.menu-item-label` / `.menu-item-reason`。
 
 ```svelte
 <Menu class="..." onclose={() => (open = false)}>
@@ -163,9 +165,9 @@ fillIcon(existingSvg, 'dice-5');                                                
 | --- | --- |
 | Svelte | `<Menu label class onclose>` と `<MenuItem icon iconSize danger disabled reason class onclick>` |
 | 状態 | `disabled` のとき、`reason` は項目名の下に小さく常に出る（ホバーのない画面でも読める）。`title` にも入る |
-| 置き場所 | 位置は使う側が `class` で決める（親の既定の位置は `top: 100% + 6px` を想定）。置いたときに一度だけ測り、下にはみ出すなら上へ、左右にはみ出すなら横へずらす。左端がナビゲーションバー（`.nav-bar-side`）に隠れないよう、`.shell` の中にあるときは表示領域の左を基準に収める（測り方は `menuPlacement.ts`）。上下どちらにも入りきらないときは高さを抑え、`.scroll`（細いスクロールバー）でスクロールする |
+| 置き場所 | 位置は使う側が `class` で決める（親の既定の位置は `top: 100% + 6px` を想定）。置いたときに一度のみ測り、下にはみ出して上のほうが広ければ上へ出し、左右にはみ出すなら横へずらす。左端がナビゲーションバー（`.nav-bar-side`）に隠れないよう、`.shell` の中にあるときは表示領域の左を基準に収める（測り方は `menuPlacement.ts`）。出す側にも入りきらないときは高さを抑え、`.scroll`（細いスクロールバー）でスクロールする |
 
-`<Menu>` は、幕（`onclose` があるとき）と本体の 2 つの兄弟の要素を作ります。閉じるのは呼んだ側です（`onclose` の中で親が外す）。`onclose` があるときは、Esc でも `onclose` を呼びます。幕を右クリックすると、`onclose` を呼んだあと、その位置にある下の要素へ `contextmenu` を改めて届けます。
+`<Menu>` は、幕（`onclose` があるとき）と本体の 2 つの兄弟の要素を作ります。閉じるのは呼んだ側です（`onclose` の中で親が外す）。`onclose` があるときは、Esc でも `onclose` を呼びます（日本語変換中の Esc は除く）。幕を右クリックすると、`onclose` を呼んだあと、その位置にある下の要素へ `contextmenu` を改めて届けます。
 
 ### Modal
 
@@ -188,8 +190,8 @@ fillIcon(existingSvg, 'dice-5');                                                
 | --- | --- |
 | クラス | `.page`（`<section>`） / `-title` / `-body`（`.scroll`） / `-headless` / `-inner` |
 | Svelte | `<Page title="..." onback={...} header={true} class="...">{#snippet heading()}...{/snippet}{#snippet actions()}...{/snippet}...</Page>` |
-| 状態 | `header` が false のときは `PanelBar` を出さず、`.page-headless` で上の余白だけ取る。`onback` を渡すと左に戻るボタンを置く |
-| 決まり | `actions`（上端の行）の `IconButton` は、`iconSize` を指定しない（既定の 18。ページどうしで大きさがそろう）。Kakiume・Disnans・Offsave の上端の行を調べたところ、このとおりになっている |
+| 状態 | `header` が false のときは `PanelBar` を出さず、`.page-headless` で上の余白のみ取る。`header` が true のとき、`onback` を渡すと左に戻るボタンを置く。`heading` は見出しの表示を差し替える（`title` は領域の読み上げ名のまま） |
+| 決まり | `actions`（上端の行）の `IconButton` は、`iconSize` を指定しない（既定の 18。ページどうしで大きさがそろう） |
 
 ### SuggestList
 
@@ -204,7 +206,7 @@ fillIcon(existingSvg, 'dice-5');                                                
 
 ### SortableList
 
-`.sortable-list`（中の `.sortable-list-item` / `-grip` / `-body` は部品の中で書く）。
+`.sortable-list`（中の `.sortable-list-item` / `-body` は部品の中で書く）。
 
 ```svelte
 <SortableList items={...} getId={(i) => i.id} getLabel={(i) => i.name} onmove={(id, to) => ...} onremove={...} removable={...}>
@@ -212,15 +214,15 @@ fillIcon(existingSvg, 'dice-5');                                                
 </SortableList>
 ```
 
-- 左のつまみをドラッグ（上下キー・Home・End でも動かせる）。他の行が空きへ滑って、入る位置が見える
-- マウス・ペン: 縦に動かすと並べ替え。タッチ: 押したまま動かす。長押し（`LONG_PRESS_MS`）の前の縦の動きはページのスクロール
-- 長押しで「編集モード」（振動で知らせる）。行を持ち上げて選択し、編集モードでは並べ替えも削除もすぐできる。リストの外のタップか Escape で終わる
+- 行（中のボタン・入力欄などを除く）をドラッグ（行にフォーカスして上下キー・Home・End でも動かせる）。他の行が空きへ滑って、入る位置が見える
+- マウス・ペン: 縦に動かすと並べ替え。タッチ: 長押し（`LONG_PRESS_MS`）のあと、押したまま動かす。長押しの前の縦の動きはページのスクロール
+- 長押しで「編集モード」（振動で知らせる）。行を持ち上げて選択し、編集モードでは並べ替えも削除もすぐできる。`onremove` があれば Delete キーでも入る。リストの外のタップか Escape で終わる
 - 並びの保存は `onmove` で親が行う。行の中身は `row`（snippet）で渡し、第 2 引数で編集モードの状態と削除（`{ deleting, canRemove, remove }`）を受け取る
 - 振動は `setHaptics` で差し替えられます（既定は `navigator.vibrate`）。並べ替えの計算は `sortable.ts`（DOM を使わない関数。`moveItem` など）
 
 ### スライド遷移
 
-`@3pino/ui-kit-web/slide.svelte` と `@3pino/ui-kit-web/slide`。切り替え前の要素を複製して重ねつつ、新しい中身を反対側から滑り込ませます。`PanelBar`（`.top-bar`）やスクロールバーは動かさず、実際の DOM も即座に切り替えます。
+`@3pino/ui-kit-web/slide.svelte` と `@3pino/ui-kit-web/slide`。切り替え前の要素を複製して重ねつつ、新しい中身を反対側から滑り込ませます（動かすとスクロールバーが出る可能性がある場所では、その場でフェードします）。`PanelBar`（`.top-bar`）やスクロールバーは動かさず、実際の DOM も即座に切り替えます。
 
 - `watchTabSlide({ host, tab, order, vertical })`: ナビバーの切り替え。`vertical: () => !ui.isMobile` を渡すと、広い画面の左縦並び（`.nav-bar-side`）では縦、狭い画面の下タブでは横にスライドします
 - `watchSubSlide(key, depthOf, opts?)`: 設定の小項目や詳細画面への移動・戻り（横スライド）。`watchTabSlide` の内側では `host` を省略できます
@@ -238,15 +240,16 @@ fillIcon(existingSvg, 'dice-5');                                                
 | `defineBuiltinIcon(name, { body, attrs })` | アプリの独自のアイコン（ロゴなど）。上書きできない | なし |
 | `registerIcon(name, svg)` | あとから足すアイコン（プラグインなど）。返り値の関数で外す | なし |
 | `setIconResolver((name) => IconDef \| 'pending' \| null)` | 名前の検索方法。`'pending'` を返したら、読み込めたときに `rerender()` を呼ぶ。`null` で Lucide に戻す | Lucide |
-| `setHaptics((ms) => void)` | 短い振動の方法（長押しの合図） | `navigator.vibrate` |
+| `setHaptics((ms) => void)` | 短い振動の方法（長押しの合図）。`null` で既定に戻し、返り値は差し替える前のもの | `navigator.vibrate` |
 
 トースト・確認ダイアログ・戻る操作など、アプリの機能に結びつくものは、このパッケージには含めません。
 
 ## CSS クラスの決まり
 
 - 部品は `.part`、部品の中は `.part-child`、状態は `.part-state`（例: `.toggle-on`）
-- 位置や大きさなど、使う場所だけの調整は、`class` を渡して使う側の `<style>` で `:global(.xxx)` を使って書く
+- 位置や大きさなど、使う場所のみの調整は、`class` を渡して使う側の `<style>` で `:global(.xxx)` を使って書く
 - 部品を足したり DOM を変えたりしたら、`@3pino/design-system` の CSS・この文書・`components.test.ts`（部品ごとの DOM と動きの試験）をそろえる
-- 見た目の CSS は `@3pino/design-system` のグローバルのクラスが正。ただし PanelBar の配置、MenuItem（押せない項目）、NavBar（タッチ画面のホバー・選択中の色）、SortableList の一部の規則は、Svelte の部品の中にある。
+- 見た目の CSS は `@3pino/design-system` のグローバルのクラスが正。部品に `<style>` は書かない（実行時に決まる値は `style:` や CSS カスタムプロパティで渡す。`noStyle.test.ts`）
+- スクロールする領域は `.scroll` / `.scroll-x` を使い、部品で `overflow: auto` / `scroll` を指定しない（`noOverflow.test.ts`）
 
 他のグローバルクラス（design-system）: `.field-label`（入力欄の上の小さな見出し）、`.muted`、`.scroll`、`.scroll-x`、`.badge`、`.kbd`、`.spin`、`.sr-only`、`.top-bar`。

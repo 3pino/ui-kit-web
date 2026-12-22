@@ -20,7 +20,7 @@ CSS は [@3pino/design-system](https://github.com/3pino/design-system) のクラ
 npm install git+https://github.com/3pino/ui-kit-web.git#v0.4.3
 ```
 
-開発サーバーの依存の事前バンドルは JS だけを想定しているので、取り込む側の `vite.config.ts` で外してください。
+開発サーバーの依存の事前バンドルは JS のみを想定しているので、取り込む側の `vite.config.ts` で外してください。
 
 ```ts
 optimizeDeps: { exclude: ['@3pino/ui-kit-web'] },
