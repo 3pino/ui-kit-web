@@ -1,16 +1,18 @@
 # @3pino/ui-kit-web
 
-**3pino Works**（[Disnans](https://github.com/3pino/disnans)・[Fixplor](https://github.com/3pino/fixplor)・[Offsave](https://github.com/3pino/offsave) のアプリの一族）共通の UI 部品（Svelte 5）。
+最終更新: v0.4.3
+
+**[3pino Works](https://github.com/3pino/works)** のアプリ共通の UI 部品（Svelte 5）。
 各アプリの他、共通の部品の [@3pino/app-kit-web](https://github.com/3pino/app-kit-web)・[@3pino/viewer-kit-web](https://github.com/3pino/viewer-kit-web)・[@3pino/explorer-kit](https://github.com/3pino/fixplor/tree/main/packages/explorer-kit) も使います。
 
-- **Svelte の部品**: `Button` `IconButton` `Icon` `Toggle` `TextInput` `SegmentedButton` `NavBar` `Divider` `SettingRow` `Section` `StatusLine` `Slider` `Menu` `MenuItem` `Modal` `PanelBar` `SuggestList` `SortableList`
+- **Svelte の部品**: `Button` `IconButton` `Icon` `Toggle` `TextInput` `SegmentedButton` `NavBar` `Divider` `SettingRow` `Section` `StatusLine` `Slider` `Menu` `MenuItem` `Modal` `PanelBar` `Page` `SuggestList` `SortableList`
 - **DOM の作り手は出しません**。Svelte でない側が DOM の要素を必要とするとき（Disnans のプラグイン向けの `disnans.ui` など）は、使う側がこの部品を `mount` して、できた要素を渡します
 - **並べ替えの計算・ジェスチャー・振動・スライド遷移**: `@3pino/ui-kit-web/sortable` `@3pino/ui-kit-web/gesture` `@3pino/ui-kit-web/haptics` `@3pino/ui-kit-web/slide` `@3pino/ui-kit-web/slide.svelte`
-- **アイコン**（`@3pino/ui-kit-web/icons`）: 名前から引く登録簿（Lucide Icons と brand icons など）
+- **アイコン**（`@3pino/ui-kit-web/icons`）: 名前から引く登録簿（Lucide Icons など）。アプリのロゴや brand icons は `@3pino/ui-kit-web/brandIcons`
 
 どのパッケージが何を持ち、何に頼るかは [3pino/works の docs/packages.md](https://github.com/3pino/works/blob/main/docs/packages.md)（kit と design-system の早見表）。
 
-CSS は [@3pino/design-system](https://github.com/3pino/design-system) のクラスを使います。このパッケージは CSS を持ちません。部品ごとの使い方は [docs/ui.md](docs/ui.md)。
+CSS は [@3pino/design-system](https://github.com/3pino/design-system) のクラスを使います。このパッケージは CSS を持ちません。部品ごとの使い方は [development/ui.md](development/ui.md)。
 
 ## 使い方
 
@@ -18,7 +20,7 @@ CSS は [@3pino/design-system](https://github.com/3pino/design-system) のクラ
 npm install git+https://github.com/3pino/ui-kit-web.git#v0.4.3
 ```
 
-開発サーバーの依存の事前バンドルは JS だけを想定しているので、取り込む側の `vite.config.ts` で外してください。
+開発サーバーの依存の事前バンドルは JS のみを想定しているので、取り込む側の `vite.config.ts` で外してください。
 
 ```ts
 optimizeDeps: { exclude: ['@3pino/ui-kit-web'] },
@@ -57,6 +59,6 @@ npm test        # 部品・アイコン・並べ替え・メニューの位置�
 
 ## 変更するとき
 
-- 部品を変えたら、[docs/ui.md](docs/ui.md) と `components.test.ts` をそろえる
+- 部品を変えたら、[development/ui.md](development/ui.md) と `components.test.ts` をそろえる
 - アプリ・プラグインに結びつくこと（トースト・確認・戻る操作など）は、ここに入れず、拡張点（`setIconResolver` `setHaptics` など）にする
 - 変えたらバージョンを上げて `git tag vX.Y.Z`。各アプリは、タグを指定して取り込む
