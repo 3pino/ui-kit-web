@@ -2,7 +2,7 @@ import { defineBuiltinIcon, type IconDef } from './icons.svelte';
 
 // 3pino のアプリ共通の独自アイコン。
 // 使うアプリは、起動時に defineBrandIcons() を 1 回呼ぶ（登録簿の「本体の独自のアイコン」になり、上書きされない）。
-// 新しいアイコンは、ここに足す。名前は、アプリのロゴなら `<アプリ名>-logo`、他の製品なら `brand-<名前>`
+// 新しいアイコンは、ここに足す。名前は、アプリのロゴなら `<アプリ名>-logo`、他の製品なら `brand-<名前>`、その他の共通アイコンは機能名（`clipboard-sync` など）
 
 export const BRAND_ICONS: Readonly<Record<string, IconDef>> = {
   /** disnans のロゴ */
@@ -113,6 +113,11 @@ export const BRAND_ICONS: Readonly<Record<string, IconDef>> = {
   /** Vue */
   'brand-vue': {
     body: '<path d="M4 3h4.24a1 1 0 0 1 .87.5l2.02 3.5a1 1 0 0 0 1.74 0l2.02-3.5a1 1 0 0 1 .87-.5H20a2 2 0 0 1 1.73 3l-8 14a2 2 0 0 1-3.46 0l-8-14A2 2 0 0 1 4 3Z"/><path d="M7.89 6.59 12 13.71 16.11 6.59"/>',
+    attrs: {},
+  },
+  /** クリップボード同期 */
+  'clipboard-sync': {
+    body: '<path d="M10.297 22H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><path d="M12 10v4l1.535-1.605a5 5 0 018 1.5"/><path d="M12 14h4"/><path d="M16 4h2a2 2 0 012 2v1.519"/><path d="M18 18h4l-1.535 1.605a5 5 0 01-8-1.5"/><path d="M22 22v-4"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
     attrs: {},
   },
 };
