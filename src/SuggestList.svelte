@@ -78,7 +78,7 @@
         class:suggest-list-item-selected={i === index}
         onmousedown={(e) => e.preventDefault()}
         onmousemove={() => {
-          // マウスが乗った候補を、選択中にする（動かしたときだけ。キーで選んでいる最中に、止まったマウスで取られない）
+          // マウスが乗った候補を、選択中にする（動かしたときのみ。キーで選択中に、静止したマウスに奪われない）
           if (index !== i) {
             hoverKey = key(it);
             index = i;
