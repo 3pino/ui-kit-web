@@ -69,7 +69,7 @@ export function setIconResolver(resolver: IconResolver | null): void {
   rev++;
 }
 
-/** 引ける内容が変わったことを知らせて、描いてある名前のアイコンを描き直す（差し替えた検索方法が、読み込みを終えたとき） */
+/** 引ける内容が変わったことを通知して、描いてある名前のアイコンを描き直す（差し替えた検索方法が、読み込みを終えたとき） */
 export function rerender(): void {
   rev++;
   flushPending();
