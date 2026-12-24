@@ -389,12 +389,12 @@
         onpointerup={(e) => onRowEnd(e, false)}
         onpointercancel={(e) => onRowEnd(e, true)}
         onlostpointercapture={(e) => {
-          // 行の中の文字が暗黙の捕捉を持つと、捕捉の解放が泡のように行へ届く。行自身の捕捉が外れたときのみ取り消す
+          // 行の中の文字が暗黙の捕捉を持つと、捕捉の解放が泡のように行へ伝わる。行自身の捕捉が外れたときのみ取り消す
           if (e.target === e.currentTarget) onRowEnd(e, true);
         }}
         onkeydown={(e) => onRowKey(e, i)}
         oncontextmenu={(e) => {
-          // 長押しで出る文脈メニュー（Android・iOS のコピーなど）は行では出さない。入力欄などの操作部品は除く
+          // 長押しで出る文脈メニュー（Android・iOS のコピーなど）は行では表示しない。入力欄などの操作部品は除く
           if (!inControl(e.target, e.currentTarget as HTMLElement)) e.preventDefault();
         }}
       >
