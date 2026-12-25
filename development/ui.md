@@ -212,15 +212,22 @@ fillIcon(existingSvg, 'dice-5');                                                
   {#each options as o (o.value)}<option value={o.value}>{o.label}</option>{/each}
 </select>
 <!-- after -->
-<Select class="week" label="週の始まり" value={start} {options} onchange={save} />
+<div class="week-row"><Select class="week" label="週の始まり" value={start} {options} onchange={save} /></div>
+
+<style>
+  /* Svelte のスコープ付き CSS は子の部品の要素に当たらないので、:global で書き、親の要素で範囲を絞る */
+  .week-row :global(.week) { width: auto; }
+</style>
 ```
+
+**表示する値は、つねに渡した `value` です。** `onchange` で値を受け取り、保存できたら `value` の元を更新します。更新しなければ（保存の失敗など）、前の値のままです。`bind:value` は使えません。画面内の変数に入れるのみなら、`value={word.pos} onchange={(v) => (word.pos = v)}` と書きます。
 
 | | |
 | --- | --- |
-| Svelte | `<Select bind:value options={[{ value, label, detail?, disabled? }]} label="..." onchange={(v) => ...} />`。値は文字列か数で、`onchange` にはその値がそのまま渡る。`id` など他の属性は `<select>`・ボタンに渡る |
+| Svelte | `<Select value={v} options={[{ value, label, detail?, disabled? }]} label="..." onchange={(v) => ...} />`。値は文字列か数で、`onchange` にはその値がそのまま渡る。`id` など他の属性は `<select>`・ボタンに渡る |
 | 引数 | `placeholder`（値に合う選択肢が無いときの文）、`search`（一覧に検索欄。長い一覧向け）、`disabled`、`picker`（Android の判定を変える。画面の確認用）。`placeholder` と `search` は Android のみ |
-| クラス | `.select`（Android の閉じた状態は `<button class="select picker-trigger">`）。`select.クラス名` のような要素名つきのセレクタは、クラスのみに直す |
-| 状態 | 開くと今の値の行にフォーカスし、右端に印を出す（読み上げは「選択中」）。`disabled` の選択肢は Android の一覧に出さない |
+| クラス | `.select`（Android の閉じた状態は `<button class="select picker-trigger">`）。`class` に当てるスタイルは `:global(...)` で書く（スコープ付きのままだと未使用として消え、どの OS でも当たらない）。要素名の `select` は外す（Android ではボタン） |
+| 状態 | 開くと今の値の行にフォーカスし、右端に印を出す（読み上げは「選択中」）。`disabled` の選択肢は Android の一覧に出さない。開いている間に欄が `disabled` になると閉じる。選択肢が変わっても、強調は同じ値を追う |
 
 ### Picker
 
@@ -237,7 +244,7 @@ fillIcon(existingSvg, 'dice-5');                                                
 | --- | --- |
 | クラス | `.picker`（`body` の直下。中は `Modal`）/ `.picker-list` / `-text` / `-label` / `-detail` / `-check` / `-empty` / `-footer` |
 | 閉じる操作 | Esc（外側の `Modal` やアプリのキー操作には届けない）、外側のタップ、戻る操作（`setBackLayer` を登録したアプリ）。閉じると元のフォーカスに戻る |
-| キー | 上下・Home・End・Enter・Space・Tab（閉じる）。`search` のときは検索欄が受け、`onkeydown` が `true` を返したキーは一覧の操作をしない。変換中のキーは扱わない |
+| キー | 上下・Home・End・Enter・Space・Tab（選ばずに閉じる）。`search` のときは検索欄が受け（上下・Enter・Tab）、`onkeydown` が `true` を返したキーは何もしない。検索の語が変わると先頭の候補を強調する。変換中のキーは扱わない |
 | 候補が無いとき | `empty`（既定は「見つかりません」。`null` で出さない） |
 
 ---

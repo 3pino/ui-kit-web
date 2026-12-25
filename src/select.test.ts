@@ -2,8 +2,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, flushSync, mount, tick, unmount, type Component } from 'svelte';
 import Picker from './Picker.svelte';
+import Modal from './Modal.svelte';
 import Select from './Select.svelte';
 import { setBackLayer } from './overlay';
+import { reactive } from './test-support/reactive.svelte';
 
 let cleanups: (() => void)[] = [];
 afterEach(() => {
@@ -26,6 +28,12 @@ function render(Comp: Component<any>, props: Record<string, unknown>, target?: H
   cleanups.push(() => void unmount(app));
   flushSync();
   return host;
+}
+
+/** Mounts with props the test can change later, like a parent's state */
+function live<T extends object>(Comp: Component<any>, initial: T, target?: HTMLElement): { host: HTMLElement; props: T } {
+  const props = reactive(initial);
+  return { host: render(Comp, props as Record<string, unknown>, target), props };
 }
 
 const settle = async (): Promise<void> => {
@@ -54,6 +62,40 @@ describe('Select (native)', () => {
     select.dispatchEvent(new Event('change', { bubbles: true }));
     await settle();
     expect(onchange).toHaveBeenCalledExactlyOnceWith(4);
+  });
+
+  it("keeps showing the caller's value until the caller changes it", async () => {
+    const { host, props } = live(Select, { options, value: 2, label: 'w', picker: false, onchange: vi.fn() });
+    const select = host.querySelector('select')!;
+    const pick = async (at: number): Promise<void> => {
+      select.selectedIndex = at;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      await settle();
+    };
+    await pick(3);
+    expect(props.onchange).toHaveBeenCalledWith(4);
+    expect(select.selectedIndex).toBe(1);
+    props.onchange = vi.fn((v: number) => (props.value = v));
+    await settle();
+    await pick(3);
+    expect(select.selectedIndex).toBe(3);
+    // Saved later (async), after the pick was already rolled back on screen
+    props.onchange = vi.fn();
+    await settle();
+    await pick(0);
+    props.value = 1;
+    await settle();
+    expect(select.selectedIndex).toBe(0);
+  });
+
+  it('handles an empty string as a value', async () => {
+    const onchange = vi.fn();
+    const list = [{ value: '', label: '既定' }, { value: 'a', label: 'A' }];
+    const host = render(Select, { options: list, value: 'a', label: 'w', picker: false, onchange });
+    const select = host.querySelector('select')!;
+    select.selectedIndex = 0;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(onchange).toHaveBeenCalledExactlyOnceWith('');
   });
 });
 
@@ -93,8 +135,70 @@ describe('Select (picker)', () => {
     await settle();
     expect(onchange).toHaveBeenCalledExactlyOnceWith(4);
     expect(dialog()).toBeNull();
-    expect(trigger.textContent?.trim()).toBe('木曜日');
     expect(document.activeElement).toBe(trigger);
+  });
+
+  it("shows the caller's value: unchanged when the change is rejected, updated when accepted", async () => {
+    const { host, props } = live(Select, { options, value: 2, label: 'w', picker: true, onchange: vi.fn() });
+    const trigger = host.querySelector('button')!;
+    trigger.click();
+    await settle();
+    rows()[2].click();
+    await settle();
+    expect(trigger.textContent?.trim()).toBe('火曜日');
+    props.value = 4;
+    await settle();
+    expect(trigger.textContent?.trim()).toBe('木曜日');
+  });
+
+  it('closes when it becomes disabled while open', async () => {
+    const onchange = vi.fn();
+    const { host, props } = live(Select, { options, value: 2, label: 'w', picker: true, disabled: false, onchange });
+    host.querySelector('button')!.click();
+    await settle();
+    props.disabled = true;
+    await settle();
+    expect(dialog()).toBeNull();
+    expect(onchange).not.toHaveBeenCalled();
+  });
+
+  it('keeps the highlight and focus on the same value when the options change', async () => {
+    const { host, props } = live(Select, { options, value: 2, label: 'w', picker: true, onchange: vi.fn() });
+    host.querySelector('button')!.click();
+    await settle();
+    await key('ArrowDown');
+    expect(document.activeElement?.textContent).toContain('木曜日');
+    props.options = [{ value: 0, label: '日曜日' }, ...options];
+    await settle();
+    expect(document.activeElement?.textContent).toContain('木曜日');
+    // The focused row moves up, then disappears: focus stays inside the list
+    props.options = options.slice(3);
+    await settle();
+    expect(document.activeElement).toBe(rows()[0]);
+    props.options = options.slice(0, 2);
+    await settle();
+    expect(document.activeElement).toBe(rows()[0]);
+    await key('Enter');
+    expect(props.onchange).toHaveBeenCalledExactlyOnceWith(1);
+  });
+
+  it('inside a Modal: lies after it on body, and Escape or a tap outside closes only the list', async () => {
+    const outerClose = vi.fn();
+    const inner = createRawSnippet(() => ({ render: () => '<div></div>' }));
+    render(Modal, { title: '外側', onclose: outerClose, children: inner });
+    const modal = document.body.querySelector<HTMLElement>('.modal')!;
+    const { trigger } = await open({}, modal.appendChild(document.createElement('div')));
+    const picker = document.body.querySelector<HTMLElement>(':scope > .picker')!;
+    expect(modal.compareDocumentPosition(picker) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await key('Escape');
+    expect(dialog()).toBeNull();
+    expect(outerClose).not.toHaveBeenCalled();
+    trigger.click();
+    await settle();
+    document.body.querySelector<HTMLElement>('.picker .modal-scrim')!.click();
+    await settle();
+    expect(dialog()).toBeNull();
+    expect(outerClose).not.toHaveBeenCalled();
   });
 
   it('moves with the arrow keys, wraps, and picks with Enter', async () => {
@@ -166,6 +270,26 @@ describe('Select (picker)', () => {
     expect(rows()).toHaveLength(1);
     await key('Enter', input);
     expect(onchange).toHaveBeenCalledExactlyOnceWith(4);
+  });
+
+  it('highlights the first match of a new search word, not the old position', async () => {
+    // The current value is the second option; both of the matches below contain the same word
+    const list = ['x1', 'x2', 'y1', 'y2'].map((v) => ({ value: v, label: v }));
+    const { onchange } = await open({ search: true, options: list, value: 'x2' });
+    const input = dialog()!.querySelector('input')!;
+    input.value = 'y';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await settle();
+    await key('Enter', input);
+    expect(onchange).toHaveBeenCalledExactlyOnceWith('y1');
+  });
+
+  it.each([false, true])('Tab closes without picking (search: %s)', async (search) => {
+    const { onchange } = await open({ search });
+    await key('ArrowDown');
+    await key('Tab');
+    expect(dialog()).toBeNull();
+    expect(onchange).not.toHaveBeenCalled();
   });
 });
 

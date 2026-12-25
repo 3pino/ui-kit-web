@@ -1,5 +1,5 @@
 <script lang="ts" generics="T">
-  import { onMount, tick, type Snippet } from 'svelte';
+  import { onMount, tick, untrack, type Snippet } from 'svelte';
   import Modal from './Modal.svelte';
   import SuggestList from './SuggestList.svelte';
   import TextInput from './TextInput.svelte';
@@ -39,7 +39,7 @@
     search?: boolean;
     query?: string;
     placeholder?: string;
-    /** 検索欄のキー操作を先に受け取る。true を返すと、一覧の操作（上下・Enter・Tab）はしない */
+    /** 検索欄のキー操作を先に受け取る。true を返すと、一覧の操作（上下・Enter）と Tab で閉じる操作はしない */
     onkeydown?: (e: KeyboardEvent) => boolean | void;
     /** 候補が無いときの文（null なら出さない。探している途中など） */
     empty?: string | null;
@@ -68,9 +68,28 @@
     return removeLayer;
   });
 
-  // The candidates can shrink while the user types: fall back to the first one
+  // A new search word starts again from the first candidate
+  let lastQuery = untrack(() => query);
+  $effect.pre(() => {
+    if (query !== lastQuery) {
+      lastQuery = query;
+      index = 0;
+    }
+  });
+
+  // The candidates can shrink: fall back to the first one
   $effect.pre(() => {
     if (items.length > 0 && index >= items.length) index = 0;
+  });
+
+  // Changing the candidates can remove or move the focused row, which drops focus to the body: put it back
+  $effect.pre(() => {
+    void items;
+    untrack(() => {
+      const active = document.activeElement;
+      if (!root?.contains(active) || !active?.classList.contains('suggest-list-item')) return;
+      void tick().then(() => options()[index]?.focus());
+    });
   });
 
   function move(to: number): void {
@@ -86,7 +105,8 @@
       if (!e.isComposing) onclose();
       return;
     }
-    if (search) return;
+    // The search field handles its own keys (the caller's onkeydown first)
+    if (search && e.target instanceof HTMLInputElement) return;
     e.stopPropagation();
     const n = items.length;
     if (e.key === 'Tab') {
@@ -110,6 +130,12 @@
     // Enter while the input method is composing only fixes the text
     if (e.isComposing) return;
     if (onkeydown?.(e)) return;
+    // Tab closes without picking, with or without the search field
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      onclose();
+      return;
+    }
     list?.keydown(e);
   }
 

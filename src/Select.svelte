@@ -10,6 +10,7 @@
 </script>
 
 <script lang="ts" generics="V extends string | number">
+  import { untrack } from 'svelte';
   import type { HTMLSelectAttributes } from 'svelte/elements';
   import Check from '@lucide/svelte/icons/check';
   import Icon from './Icon.svelte';
@@ -17,8 +18,10 @@
 
   // 値を 1 つ選ぶ欄。<select> の代わりに使う。
   // Android では、押すと Picker（Fixplor のフォルダジャンプと同じ見た目の一覧）を開く。他の OS では標準の <select> のまま
+  // The shown value is always the caller's `value` (not bindable): a change the caller rejects or fails to save
+  // never stays on screen
   let {
-    value = $bindable(),
+    value,
     options,
     label,
     onchange,
@@ -55,16 +58,43 @@
     return options.filter((o) => !o.disabled && words.every((w) => `${o.label} ${o.detail ?? ''}`.toLowerCase().includes(w)));
   });
 
+  // The value of the highlighted row, so the highlight follows it when the options change while the list is open
+  let cursor: V | undefined;
+  let lastQuery = '';
+
+  $effect.pre(() => {
+    const at = index;
+    untrack(() => (cursor = shown[at]?.value));
+  });
+
+  $effect.pre(() => {
+    const list = shown;
+    untrack(() => {
+      if (query !== lastQuery) {
+        lastQuery = query;
+        index = 0;
+      } else {
+        const at = list.findIndex((o) => o.value === cursor);
+        if (at >= 0) index = at;
+      }
+      cursor = list[index]?.value;
+    });
+  });
+
+  $effect(() => {
+    if (disabled) open = false;
+  });
+
   function show(): void {
     query = '';
+    lastQuery = '';
     index = Math.max(0, options.filter((o) => !o.disabled).findIndex((o) => o.value === value));
+    cursor = value;
     open = true;
   }
 
   function choose(next: V): void {
-    if (next === value) return;
-    value = next;
-    onchange?.(next);
+    if (!disabled && next !== value) onchange?.(next);
   }
 </script>
 
@@ -112,8 +142,11 @@
     {disabled}
     {value}
     onchange={(e) => {
-      const picked = options[e.currentTarget.selectedIndex];
+      const select = e.currentTarget;
+      const picked = options[select.selectedIndex];
       if (picked) choose(picked.value);
+      // The browser already shows the picked option: go back to the caller's value (updated by now if it accepted)
+      select.selectedIndex = options.findIndex((o) => o.value === value);
     }}
   >
     {#each options as o (o.value)}
