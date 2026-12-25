@@ -14,7 +14,7 @@ Svelte でない側が DOM の要素を必要とするときは、使う側が S
 ## 目次
 
 - [アイコン](#アイコン)
-- [部品](#部品): [Icon](#icon) · [Button](#button) · [IconButton](#iconbutton) · [Toggle](#toggle) · [TextInput](#textinput) · [SegmentedButton](#segmentedbutton) · [NavBar](#navbar) · [Divider](#divider) · [SettingRow](#settingrow) · [Section](#section) · [StatusLine](#statusline) · [Slider](#slider) · [Menu / MenuItem](#menu--menuitem) · [Modal](#modal) · [PanelBar](#panelbar) · [Page](#page) · [SuggestList](#suggestlist)
+- [部品](#部品): [Icon](#icon) · [Button](#button) · [IconButton](#iconbutton) · [Toggle](#toggle) · [TextInput](#textinput) · [SegmentedButton](#segmentedbutton) · [NavBar](#navbar) · [Divider](#divider) · [SettingRow](#settingrow) · [Section](#section) · [StatusLine](#statusline) · [Slider](#slider) · [Menu / MenuItem](#menu--menuitem) · [Modal](#modal) · [PanelBar](#panelbar) · [Page](#page) · [SuggestList](#suggestlist) · [Select](#select) · [Picker](#picker)
 - [SortableList](#sortablelist)
 - [スライド遷移](#スライド遷移)
 - [部品の外から決めること](#部品の外から決めること)
@@ -202,6 +202,51 @@ fillIcon(existingSvg, 'dice-5');                                                
 | 状態 | `keydown` は、上下（端でぐるっと回る）・Enter・Tab（選ぶ）・Esc（`onclose`）を処理したら `true`（既定の動作も止める）。候補が空なら `false`。ボタンは `mousedown` で入力欄からフォーカスを奪わない。マウスが乗って動いた候補は、選択中（`index`）になる |
 | スクロール | キーや外から選んだ候補は、見える位置まで一覧をスクロールする（`items` が変わったときも）。マウスで選んだ候補は追わない（ホイールの邪魔をしない）。使う側で `scrollIntoView` を足さない |
 
+### Select
+
+値を 1 つ選ぶ欄。`<select>` の代わりに使います。**Android では**、押すと [Picker](#picker)（Fixplor のフォルダジャンプと同じ見た目の一覧）を開きます。他の OS では標準の `<select class="select">` のままです。操作のメニューには使わず、`Menu` を使います。
+
+```svelte
+<!-- before -->
+<select class="select week" aria-label="週の始まり" value={start} onchange={(e) => save(Number(e.currentTarget.value))}>
+  {#each options as o (o.value)}<option value={o.value}>{o.label}</option>{/each}
+</select>
+<!-- after -->
+<div class="week-row"><Select class="week" label="週の始まり" value={start} {options} onchange={save} /></div>
+
+<style>
+  /* Svelte のスコープ付き CSS は子の部品の要素に当たらないので、:global で書き、親の要素で範囲を絞る */
+  .week-row :global(.week) { width: auto; }
+</style>
+```
+
+**表示する値は、つねに渡した `value` です。** `onchange` で値を受け取り、保存できたら `value` の元を更新します。更新しなければ（保存の失敗など）、前の値のままです。`bind:value` は使えません。画面内の変数に入れるのみなら、`value={word.pos} onchange={(v) => (word.pos = v)}` と書きます。
+
+| | |
+| --- | --- |
+| Svelte | `<Select value={v} options={[{ value, label, detail?, disabled? }]} label="..." onchange={(v) => ...} />`。値は文字列か数で、`onchange` にはその値がそのまま渡る。`id` など他の属性は `<select>`・ボタンに渡る |
+| 引数 | `placeholder`（値に合う選択肢が無いときの文）、`search`（一覧に検索欄。長い一覧向け）、`disabled`、`picker`（Android の判定を変える。画面の確認用）。`placeholder` と `search` は Android のみ |
+| クラス | `.select`（Android の閉じた状態は `<button class="select picker-trigger">`）。`class` に当てるスタイルは `:global(...)` で書く（スコープ付きのままだと未使用として消え、どの OS でも当たらない）。要素名の `select` は外す（Android ではボタン） |
+| 状態 | 開くと今の値の行にフォーカスし、右端に印を出す（読み上げは「選択中」）。`disabled` の選択肢は Android の一覧に出さない。開いている間に欄が `disabled` になると閉じる。選択肢が変わっても、強調は同じ値を追う |
+
+### Picker
+
+一覧から 1 つ選ぶモーダル（検索欄は任意）。`Select` の他、候補を自分で出す画面（Fixplor のフォルダジャンプなど）が使います。開いている間のみ `mount` し、`onpick`・`onclose` で外します。
+
+```svelte
+<Picker title="フォルダへジャンプ" items={hits} key={(e) => e.key} bind:index search bind:query onkeydown={onKey} {onclose} onpick={pick}>
+  {#snippet item(e)}<span class="picker-text"><span class="picker-label">{e.label}</span><span class="picker-detail">{e.title}</span></span>{/snippet}
+  {#snippet footer()}...{/snippet}
+</Picker>
+```
+
+| | |
+| --- | --- |
+| クラス | `.picker`（`body` の直下。中は `Modal`）/ `.picker-list` / `-text` / `-label` / `-detail` / `-check` / `-empty` / `-footer` |
+| 閉じる操作 | Esc（外側の `Modal` やアプリのキー操作には届けない）、外側のタップ、戻る操作（`setBackLayer` を登録したアプリ）。閉じると元のフォーカスに戻る |
+| キー | 上下・Home・End・Enter・Space・Tab（選ばずに閉じる）。`search` のときは検索欄が受け（上下・Enter・Tab）、`onkeydown` が `true` を返したキーは何もしない。検索の語が変わると先頭の候補を強調する。変換中のキーは扱わない |
+| 候補が無いとき | `empty`（既定は「見つかりません」。`null` で出さない） |
+
 ---
 
 ### SortableList
@@ -240,6 +285,7 @@ fillIcon(existingSvg, 'dice-5');                                                
 | `defineBuiltinIcon(name, { body, attrs })` | アプリの独自のアイコン（ロゴなど）。上書きできない | なし |
 | `registerIcon(name, svg)` | あとから足すアイコン（プラグインなど）。返り値の関数で外す | なし |
 | `setIconResolver((name) => IconDef \| 'pending' \| null)` | 名前の検索方法。`'pending'` を返したら、読み込めたときに `rerender()` を呼ぶ。`null` で Lucide に戻す | Lucide |
+| `setBackLayer((close) => remove)` | 開いている `Picker`・`Select` の一覧を、戻る操作（Android の戻るボタンなど）で閉じる登録。アプリは起動時に 1 回、自分の重なりの関数（`(close) => ui.pushLayer(close)`）を渡す | 登録なし（戻る操作では閉じない） |
 | `setHaptics((ms) => void)` | 短い振動の方法（長押しの合図）。`null` で既定に戻し、返り値は差し替える前のもの | `navigator.vibrate` |
 
 トースト・確認ダイアログ・戻る操作など、アプリの機能に結びつくものは、このパッケージには含めません。
