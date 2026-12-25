@@ -3,6 +3,9 @@
 /** 画面の端から空ける量（px） */
 export const MENU_EDGE = 8;
 
+/** The gap between a menu and its anchor (px), unless the CSS of the menu sets --menu-gap */
+export const MENU_GAP = 6;
+
 /** A rectangle (viewport coordinates) a menu must stay inside; without it, the whole screen */
 export type MenuArea = { top: number; right: number; bottom: number; left: number };
 
@@ -29,11 +32,11 @@ function usableX(el: Element, area?: MenuArea): { left: number; right: number } 
 }
 
 /**
- * Measures a menu that is already in place (default position: top: 100% + 6px of the parent). It opens above only if it
- * runs past the bottom and there is more room above (so a button near the top never pushes its menu off the screen);
- * if the chosen side is still too small, the height is limited and the menu scrolls. Past the left or right edge, it
- * shifts back into the usable range. With `area` (the safe area, for example), that rectangle replaces the screen, and
- * MENU_EDGE is also kept at its bottom
+ * Measures a menu that is already in place (default position: top: 100% + 6px of the parent, or + --menu-gap). It opens
+ * above only if it runs past the bottom and there is more room above (so a button near the top never pushes its menu off
+ * the screen); if the chosen side is still too small, the height is limited and the menu scrolls. Past the left or right
+ * edge, it shifts back into the usable range. With `area` (the safe area, for example), that rectangle replaces the
+ * screen, and MENU_EDGE is also kept at its bottom
  */
 export function menuPlacement(el: HTMLElement, area?: MenuArea): MenuPlacement {
   const r = el.getBoundingClientRect();
@@ -41,7 +44,8 @@ export function menuPlacement(el: HTMLElement, area?: MenuArea): MenuPlacement {
   const below = bottom - r.top - MENU_EDGE;
   // 上に出すときの基準は、親（ボタンを包む箱。大きさ 0 の箱もある）の上端
   const anchor = el.parentElement?.getBoundingClientRect().top ?? r.top;
-  const above = anchor - (area?.top ?? 0) - 6 - MENU_EDGE;
+  const gap = parseFloat(getComputedStyle(el).getPropertyValue('--menu-gap'));
+  const above = anchor - (area?.top ?? 0) - (Number.isNaN(gap) ? MENU_GAP : gap) - MENU_EDGE;
   const overflows = r.bottom > (area ? bottom - MENU_EDGE : bottom);
   const up = overflows && above > below;
   const room = up ? above : below;

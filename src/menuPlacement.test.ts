@@ -44,6 +44,10 @@ describe('メニューの置き場所（上下）', () => {
     expect(p.up).toBe(true);
     expect(p.maxHeight).toBe(500 - 6 - 8);
   });
+  it('leaves the gap of --menu-gap above, when the menu sets it', () => {
+    menu.style.setProperty('--menu-gap', '2px');
+    expect(place(500, 538, 800)).toMatchObject({ up: true, maxHeight: 500 - 2 - 8 });
+  });
 });
 
 describe('menu placement inside an area', () => {

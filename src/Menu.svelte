@@ -1,14 +1,15 @@
 <script lang="ts">
   import { tick, untrack, type Snippet } from 'svelte';
-  import { menuPlacement, type MenuArea } from './menuPlacement';
+  import { MENU_GAP, menuPlacement, type MenuArea } from './menuPlacement';
 
   // A popup menu. The look is the global .menu (components.css of @3pino/design-system); the caller places it with
   // `class`. With `onclose`, a transparent backdrop closes it on a click outside (a right click closes it and is then
   // sent on to the element under that point), and so does Escape, which stops here so that the screen underneath does
   // not also act on it (clearing a selection, closing a panel). If it would run past the bottom of the screen and there
   // is more room above, it opens above its anchor (the parent, with the default position top: 100% + 6px); if neither
-  // side has room, its height is limited and it scrolls. `area` keeps it inside that rectangle instead of the whole
-  // screen; call place() after the anchor or the area has changed
+  // side has room, its height is limited and it scrolls. A menu that sets --menu-gap in its CSS keeps that gap instead
+  // of 6px (below through its own `top`, above here). `area` keeps it inside that rectangle instead of the whole screen;
+  // call place() after the anchor or the area has changed
   let {
     label,
     role = 'menu',
@@ -86,7 +87,7 @@
 {#if onclose}
   <button type="button" class="menu-backdrop" aria-label="閉じる" onclick={onclose} oncontextmenu={backdropContext}></button>
 {/if}
-<!-- 上に出すときは、親の top の指定より強く（インラインで）上端を外し、ボタンの上に 6px 空けて置く -->
+<!-- Above the anchor: inline styles override the caller's `top`, and the same gap is kept above it -->
 <div
   bind:this={el}
   class="menu {className}"
@@ -95,7 +96,7 @@
   aria-label={label}
   style:top={up ? 'auto' : null}
   style:bottom={up ? '100%' : null}
-  style:margin-bottom={up ? '6px' : null}
+  style:margin-bottom={up ? `var(--menu-gap, ${MENU_GAP}px)` : null}
   style:translate={shift ? `${shift}px 0` : null}
   style:max-height={maxHeight !== null ? `${maxHeight}px` : null}
 >

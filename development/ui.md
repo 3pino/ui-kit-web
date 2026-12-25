@@ -166,7 +166,7 @@ fillIcon(existingSvg, 'dice-5');                                                
 | Svelte | `<Menu label role class onclose area>` と `<MenuItem icon iconSize danger disabled reason checked class onclick>` |
 | 状態 | `disabled` のとき、`reason` は項目名の下に小さく常に出る（ホバーのない画面でも読める）。`title` にも入る。`checked`（`true` / `false`）を渡すと、値を 1 つ選ぶ項目（`role="menuitemradio"` と `aria-checked`）。今の値の印は children に書く |
 | 役割 | `role` の既定は `menu`。検索欄なども中に置くときは `group` にして、項目の入れ物を `role="menu"` にする |
-| 置き場所 | 位置は使う側が `class` で決める（親の既定の位置は `top: 100% + 6px` を想定）。置いたときに一度測り、下にはみ出して上のほうが広ければ上へ出し、左右にはみ出すなら横へずらす。左端がナビゲーションバー（`.nav-bar-side`）に隠れないよう、`.shell` の中にあるときは表示領域の左を基準に収める（測り方は `menuPlacement.ts`）。出す側にも入りきらないときは高さを抑え、`.scroll`（細いスクロールバー）でスクロールする |
+| 置き場所 | 位置は使う側が `class` で決める（親の既定の位置は `top: 100% + 6px` を想定）。すき間を変えるときは、CSS で `--menu-gap` を指定して `top: calc(100% + var(--menu-gap))` にする。上へ出すときも同じすき間になる。置いたときに一度測り、下にはみ出して上のほうが広ければ上へ出し、左右にはみ出すなら横へずらす。左端がナビゲーションバー（`.nav-bar-side`）に隠れないよう、`.shell` の中にあるときは表示領域の左を基準に収める（測り方は `menuPlacement.ts`）。出す側にも入りきらないときは高さを抑え、`.scroll`（細いスクロールバー）でスクロールする |
 | 範囲 | 画面全体ではなく特定の範囲（安全域の内側など）に収めるときは、`area={() => ({ top, right, bottom, left })}`（ビューポートの座標）を渡す。開いたまま基準の位置や画面の大きさが変わったら、`bind:this` した部品の `place()` で測り直す |
 
 `<Menu>` は、幕（`onclose` があるとき）と本体の 2 つの兄弟の要素を作ります。閉じるのは呼んだ側です（`onclose` の中で親が外す）。`onclose` があるときは、Esc でも `onclose` を呼びます（日本語変換中の Esc は除く）。幕を右クリックすると、`onclose` を呼んだあと、その位置にある下の要素へ `contextmenu` を改めて届けます。
@@ -230,7 +230,7 @@ fillIcon(existingSvg, 'dice-5');                                                
 | 引数 | `placeholder`（値に合う選択肢が無いときの文）、`search`（一覧に検索欄。長い一覧向け）、`disabled`、`picker`（Android の判定を変える。画面の確認用）。`placeholder` と `search` は Android のみ |
 | クラス | `.select`（Android の閉じた状態は `<button class="select picker-trigger">`）。`class` に当てるスタイルは `:global(...)` で書く（スコープ付きのままだと未使用として消え、どの OS でも当たらない）。要素名の `select` は外す（Android ではボタン）。開いた一覧は `body` の直下の `.picker` の中の `.menu.picker-menu`（`.picker-anchor` / `-list` / `-text` / `-label` / `-detail` / `-check` / `-active` / `-search` / `-empty`） |
 | 状態 | 開くと今の値の行を背景と右端の印で示し、その行にフォーカスする。`search` のときは検索欄にフォーカスする。読み上げにはモーダルのダイアログになり、項目は `menuitemradio` の選択状態を持つ。`disabled` の選択肢は Android の一覧に出さない。開いている間に欄が `disabled` になると閉じる。選択肢が変わっても、強調は同じ値を追う |
-| 置き場所 | 欄の 6px 下。下に入りきらず上のほうが広ければ上。画面の右寄りの欄では右端をそろえる。幅は欄以上（最小 12em）。高さは画面の半分までで、超える分は中でスクロールする。安全域と画面のキーボードは避け、画面の回転などで欄が動いたり、選択肢が増減したりすれば置き直す。`Modal` の中から開いても、その上に重なる |
+| 置き場所 | 欄の 2px 下。下に入りきらず上のほうが広ければ、2px 上。画面の右寄りの欄では右端をそろえる。幅は欄以上（最小 12em）。高さは画面の半分までで、超える分は中でスクロールする。安全域と画面のキーボードは避け、画面の回転などで欄が動いたり、選択肢が増減したりすれば置き直す。`Modal` の中から開いても、その上に重なる |
 | 閉じる操作 | 外側のタップ（透明な `.menu-backdrop`。下の画面や `Modal` には届かない）、戻る操作（`setBackLayer` を登録したアプリ）、Esc（外側の `Modal` やアプリのキー操作には届けない）、Tab。閉じると欄にフォーカスを戻す |
 | キー | 上下・Home・End・Enter・Space・Tab（選ばずに閉じる）。`search` のときは検索欄が受け（上下・Enter・Tab）、検索の語が変わると先頭の候補を強調する。候補が無ければ「見つかりません」。変換中のキーは扱わない |
 

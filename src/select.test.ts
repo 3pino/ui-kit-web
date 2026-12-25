@@ -78,9 +78,9 @@ function phone(field: () => Box, menuHeight: () => number = () => 200): void {
       const [top, left, width, height] = [s.top, s.left, s.width, s.height].map(parseFloat);
       return { top, bottom: top + height, left, right: left + width };
     },
-    // Where the design-system CSS puts the menu: 6px under the box
+    // Where the design-system CSS puts the menu: 2px under the box
     '.menu': () => {
-      const at = field().bottom + 6;
+      const at = field().bottom + 2;
       return { top: at, bottom: at + menuHeight(), left: field().left, right: field().left + 200 };
     },
   });
@@ -207,9 +207,9 @@ describe('Select (menu)', () => {
   it('keeps a long list on the roomier side, scrolling inside it', async () => {
     phone(() => ({ top: 300, bottom: 336, left: 16, right: 384 }), () => 900);
     await open();
-    // Below: 752 - 342 - 8 = 402, above: 300 - 24 - 6 - 8 = 262
+    // Below: 752 - 338 - 8 = 406, above (no design-system CSS here, so the default 6px gap): 300 - 24 - 6 - 8 = 262
     expect(menu()!.style.bottom).toBe('');
-    expect(menu()!.style.maxHeight).toBe('402px');
+    expect(menu()!.style.maxHeight).toBe('406px');
     expect(document.querySelector('.picker-list.scroll')).not.toBeNull();
   });
 
