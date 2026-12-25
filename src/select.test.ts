@@ -157,7 +157,7 @@ describe('Select (menu)', () => {
     const trigger = host.querySelector('button')!;
     expect(trigger.textContent?.trim()).toBe('火曜日');
     expect(trigger.getAttribute('aria-label')).toBe('週の始まり: 火曜日');
-    expect(trigger.getAttribute('aria-haspopup')).toBe('menu');
+    expect(trigger.getAttribute('aria-haspopup')).toBe('dialog');
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
     expect(menu()).toBeNull();
   });
@@ -166,7 +166,11 @@ describe('Select (menu)', () => {
     const { trigger } = await open();
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
     expect(document.body.querySelector(':scope > .picker')).not.toBeNull();
-    expect(document.querySelector('.modal, .modal-scrim, [role="dialog"]')).toBeNull();
+    expect(document.querySelector('.modal, .modal-scrim')).toBeNull();
+    // A modal dialog for screen readers, holding the menu and the backdrop button that closes it
+    const layer = document.querySelector<HTMLElement>('.picker')!;
+    expect([layer.getAttribute('role'), layer.getAttribute('aria-modal'), layer.getAttribute('aria-label')]).toEqual(['dialog', 'true', '週の始まり']);
+    expect(layer.querySelector('button.menu-backdrop')?.getAttribute('aria-label')).toBe('閉じる');
     expect(menu()!.getAttribute('role')).toBe('menu');
     expect(menu()!.getAttribute('aria-label')).toBe('週の始まり');
     // Disabled options are not listed
@@ -388,7 +392,7 @@ describe('Select (menu)', () => {
   it('filters with the search field', async () => {
     const { trigger, onchange } = await open({ search: true });
     expect(trigger.getAttribute('aria-haspopup')).toBe('dialog');
-    expect(menu()!.getAttribute('role')).toBe('dialog');
+    expect(menu()!.getAttribute('role')).toBe('group');
     expect(document.querySelector('.picker-list')!.getAttribute('role')).toBe('menu');
     const input = menu()!.querySelector('input')!;
     expect(document.activeElement).toBe(input);

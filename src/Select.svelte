@@ -65,7 +65,7 @@
     {...rest as object}
     type="button"
     class="select picker-trigger {className}"
-    aria-haspopup={search ? 'dialog' : 'menu'}
+    aria-haspopup="dialog"
     aria-expanded={open}
     aria-label="{label}: {current?.label ?? placeholder}"
     {disabled}

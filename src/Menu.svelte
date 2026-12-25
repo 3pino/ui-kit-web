@@ -18,8 +18,8 @@
     children,
   }: {
     label?: string;
-    /** 'dialog' when the menu also holds a search field (give the box of the items role="menu") */
-    role?: 'menu' | 'dialog';
+    /** 'group' when the menu also holds a search field (give the box of the items role="menu") */
+    role?: 'menu' | 'group';
     class?: string;
     onclose?: () => void;
     /** The rectangle to stay inside (the safe area, for example). Called at every measurement */

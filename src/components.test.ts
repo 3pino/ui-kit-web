@@ -168,9 +168,9 @@ describe('Menu', () => {
     expect(below).toHaveBeenCalledTimes(1);
   });
 
-  it('takes role dialog for a menu that also holds a search field (menu by default)', () => {
-    const a = render(Menu, { role: 'dialog', label: '選択', children: html(items) });
-    expect(a.querySelector('.menu')!.getAttribute('role')).toBe('dialog');
+  it('takes role group for a menu that also holds a search field (menu by default)', () => {
+    const a = render(Menu, { role: 'group', label: '選択', children: html(items) });
+    expect(a.querySelector('.menu')!.getAttribute('role')).toBe('group');
   });
 
   describe('置き場所（画面からはみ出すときの直し方）', () => {

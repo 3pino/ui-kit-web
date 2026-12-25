@@ -200,7 +200,8 @@
 
 <svelte:window onkeydowncapture={onWindowKey} onresize={reposition} />
 
-<div bind:this={layer} class="picker" onfocusin={onFocusIn}>
+<!-- A modal dialog, so that a screen reader stays in the list (and its backdrop button) until it closes -->
+<div bind:this={layer} class="picker" role="dialog" aria-modal="true" aria-label={label} tabindex="-1" onfocusin={onFocusIn}>
   {#if box}
     <div
       class="picker-anchor"
@@ -210,7 +211,7 @@
       style:width="{box.width}px"
       style:height="{box.height}px"
     >
-      <Menu bind:this={menu} class="picker-menu" role={search ? 'dialog' : 'menu'} {label} {area} {onclose}>
+      <Menu bind:this={menu} class="picker-menu" role={search ? 'group' : 'menu'} {label} {area} {onclose}>
         {#if search}
           <TextInput
             class="picker-search"
