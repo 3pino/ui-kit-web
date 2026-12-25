@@ -220,7 +220,7 @@ fillIcon(existingSvg, 'dice-5');                                                
 </style>
 ```
 
-**表示する値は、つねに渡した `value` です。** `onchange` で値を受け取り、保存できたら `value` の元を更新します。更新しなければ（保存の失敗など）、前の値のままです。`bind:value` は使えません。画面内の変数に入れるのみなら、`value={word.pos} onchange={(v) => (word.pos = v)}` と書きます。
+**表示する値は、つねに渡した `value` です。** `onchange` で値を受け取り、保存できたら `value` の元を更新します。更新しなければ（保存の失敗など）、前の値のままです。`bind:value` は使えません。画面内の変数に入れるのみなら、`value={word.pos} onchange={(v) => (word.pos = v)}` と書きます。非同期で保存する間は、`disabled` にします。
 
 | | |
 | --- | --- |
