@@ -88,6 +88,14 @@ describe('MenuItem', () => {
     first(MenuItem, { children: html('b'), disabled: true, onclick: fn }).click();
     expect(fn).toHaveBeenCalledTimes(1);
   });
+
+  it('with checked, is a choice of one value (menuitemradio and aria-checked)', () => {
+    const on = first(MenuItem, { children: html('a'), checked: true });
+    expect(on.getAttribute('role')).toBe('menuitemradio');
+    expect(on.getAttribute('aria-checked')).toBe('true');
+    expect(first(MenuItem, { children: html('b'), checked: false }).getAttribute('aria-checked')).toBe('false');
+    expect(first(MenuItem, { children: html('c') }).hasAttribute('aria-checked')).toBe(false);
+  });
 });
 
 describe('Menu', () => {
@@ -158,6 +166,11 @@ describe('Menu', () => {
     document.body.dispatchEvent(esc);
     expect(esc.defaultPrevented).toBe(false);
     expect(below).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes role dialog for a menu that also holds a search field (menu by default)', () => {
+    const a = render(Menu, { role: 'dialog', label: '選択', children: html(items) });
+    expect(a.querySelector('.menu')!.getAttribute('role')).toBe('dialog');
   });
 
   describe('置き場所（画面からはみ出すときの直し方）', () => {

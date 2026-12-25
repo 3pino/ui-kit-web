@@ -45,3 +45,30 @@ describe('メニューの置き場所（上下）', () => {
     expect(p.maxHeight).toBe(500 - 6 - 8);
   });
 });
+
+describe('menu placement inside an area', () => {
+  // The screen is 700 high; the area left without the system bars runs from 24 to 652
+  const area = { top: 24, right: 330, bottom: 652, left: 30 };
+  const placeIn = (anchorTop: number, menuTop: number, height: number, left = 100) => {
+    vi.spyOn(parent, 'getBoundingClientRect').mockReturnValue(rect(anchorTop, 32));
+    vi.spyOn(menu, 'getBoundingClientRect').mockReturnValue(rect(menuTop, height, left));
+    return menuPlacement(menu, area);
+  };
+
+  it('opens above when it would cross the bottom of the area, even though it fits the screen', () => {
+    expect(placeIn(562, 600, 90)).toMatchObject({ up: true, maxHeight: null });
+    expect(place(562, 600, 90)).toMatchObject({ up: false, maxHeight: null });
+  });
+  it('keeps 8px from the bottom of the area', () => {
+    // The first one would end 2px above the bottom of the area
+    expect(placeIn(10, 48, 602)).toMatchObject({ up: false, maxHeight: 652 - 48 - 8 });
+    expect(placeIn(10, 48, 596)).toMatchObject({ up: false, maxHeight: null });
+  });
+  it('limits the height above to the top of the area', () => {
+    expect(placeIn(500, 538, 800)).toMatchObject({ up: true, maxHeight: 500 - 24 - 6 - 8 });
+  });
+  it('keeps the left and right edges inside the area', () => {
+    expect(placeIn(10, 48, 100, 10).shift).toBe(30 + 8 - 10);
+    expect(placeIn(10, 48, 100, 250).shift).toBe(330 - 8 - 350);
+  });
+});

@@ -3,6 +3,9 @@
 /** 画面の端から空ける量（px） */
 export const MENU_EDGE = 8;
 
+/** A rectangle (viewport coordinates) a menu must stay inside; without it, the whole screen */
+export type MenuArea = { top: number; right: number; bottom: number; left: number };
+
 export type MenuPlacement = {
   /** 上側に出すか（下に入りきらず、上のほうが広いときだけ） */
   up: boolean;
@@ -13,32 +16,37 @@ export type MenuPlacement = {
 };
 
 /**
- * 使える横の範囲は画面ではなくシェルの中身（広い画面で左に縦に並ぶナビバー `.nav-bar-side` は含めない。ナビバーの上に出ない）。
- * シェル（`.shell`）の外（モバイルのナビバーは下で、横の範囲を取らない）では、従来どおり画面の幅
+ * The usable horizontal range: the content of the shell rather than the screen (without the side navigation bar
+ * `.nav-bar-side` of wide screens, so a menu never covers it). Outside a `.shell` (the mobile navigation bar is at the
+ * bottom and takes no width), the width of the screen. With an area, inside it
  */
-function usableX(el: Element): { left: number; right: number } {
+function usableX(el: Element, area?: MenuArea): { left: number; right: number } {
   const vw = document.documentElement.clientWidth || window.innerWidth;
   const shell = el.closest('.shell');
   const nav = shell?.querySelector(':scope > .nav-bar-side');
-  return { left: nav ? Math.max(0, nav.getBoundingClientRect().right) : 0, right: vw };
+  const left = nav ? Math.max(0, nav.getBoundingClientRect().right) : 0;
+  return { left: Math.max(left, area?.left ?? 0), right: Math.min(vw, area?.right ?? vw) };
 }
 
 /**
- * 開いたとき（置いたとき）に一度だけ測る。既定の位置（親の top: 100% + 6px を想定）で下端を超えるときだけ、上のほうが広ければ上に出す
- * （ボタンが画面の上のほうにあるのに上へ出して、画面の外へ切れないように）。出す側にも入りきらないなら、高さを抑えて中でスクロールさせる。
- * 左右の端を超えるなら、使える範囲に収まるよう横にずらす
+ * Measures a menu that is already in place (default position: top: 100% + 6px of the parent). It opens above only if it
+ * runs past the bottom and there is more room above (so a button near the top never pushes its menu off the screen);
+ * if the chosen side is still too small, the height is limited and the menu scrolls. Past the left or right edge, it
+ * shifts back into the usable range. With `area` (the safe area, for example), that rectangle replaces the screen, and
+ * MENU_EDGE is also kept at its bottom
  */
-export function menuPlacement(el: HTMLElement): MenuPlacement {
+export function menuPlacement(el: HTMLElement, area?: MenuArea): MenuPlacement {
   const r = el.getBoundingClientRect();
-  const below = window.innerHeight - r.top - MENU_EDGE;
+  const bottom = area?.bottom ?? window.innerHeight;
+  const below = bottom - r.top - MENU_EDGE;
   // 上に出すときの基準は、親（ボタンを包む箱。大きさ 0 の箱もある）の上端
   const anchor = el.parentElement?.getBoundingClientRect().top ?? r.top;
-  const above = anchor - 6 - MENU_EDGE;
-  const overflows = r.bottom > window.innerHeight;
+  const above = anchor - (area?.top ?? 0) - 6 - MENU_EDGE;
+  const overflows = r.bottom > (area ? bottom - MENU_EDGE : bottom);
   const up = overflows && above > below;
   const room = up ? above : below;
   const maxHeight = overflows && r.height > room ? Math.max(80, Math.floor(room)) : null;
-  const { left, right } = usableX(el);
+  const { left, right } = usableX(el, area);
   let shift = 0;
   if (r.left < left + MENU_EDGE) shift = left + MENU_EDGE - r.left;
   else if (r.right > right - MENU_EDGE) shift = Math.max(left + MENU_EDGE - r.left, right - MENU_EDGE - r.right);
