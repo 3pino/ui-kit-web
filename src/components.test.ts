@@ -88,6 +88,14 @@ describe('MenuItem', () => {
     first(MenuItem, { children: html('b'), disabled: true, onclick: fn }).click();
     expect(fn).toHaveBeenCalledTimes(1);
   });
+
+  it('with checked, is a choice of one value (menuitemradio and aria-checked)', () => {
+    const on = first(MenuItem, { children: html('a'), checked: true });
+    expect(on.getAttribute('role')).toBe('menuitemradio');
+    expect(on.getAttribute('aria-checked')).toBe('true');
+    expect(first(MenuItem, { children: html('b'), checked: false }).getAttribute('aria-checked')).toBe('false');
+    expect(first(MenuItem, { children: html('c') }).hasAttribute('aria-checked')).toBe(false);
+  });
 });
 
 describe('Menu', () => {
@@ -160,6 +168,11 @@ describe('Menu', () => {
     expect(below).toHaveBeenCalledTimes(1);
   });
 
+  it('takes role group for a menu that also holds a search field (menu by default)', () => {
+    const a = render(Menu, { role: 'group', label: '選択', children: html(items) });
+    expect(a.querySelector('.menu')!.getAttribute('role')).toBe('group');
+  });
+
   describe('置き場所（画面からはみ出すときの直し方）', () => {
     /** .menu の矩形を差し替え、必要ならナビバーつきのシェルの中に置く */
     function place(rect: { left: number; right: number; bottom: number }, navRight: number | null): HTMLElement {
@@ -190,12 +203,12 @@ describe('Menu', () => {
 
     it.each([
       ['収まる（何も足さない）', { left: 100, right: 300, bottom: 400 }, null, null],
-      ['下にはみ出す → 上に出す', { left: 100, right: 300, top: 738, bottom: 900, anchor: 700 }, null, { top: 'auto', bottom: '100%', 'margin-bottom': '6px' }],
+      ['下にはみ出す → 上に出す', { left: 100, right: 300, top: 738, bottom: 900, anchor: 700 }, null, { top: 'auto', bottom: '100%', 'margin-bottom': 'var(--menu-gap, 6px)' }],
       ['下にはみ出すが、ボタンが上のほうにあるとき → 上へは出さず、下のまま', { left: 100, right: 300, top: 48, bottom: 900, anchor: 10 }, null, null],
       ['左にはみ出す → 右へずらす', { left: -5, right: 200, bottom: 400 }, null, { translate: '13px 0' }],
       ['右にはみ出す → 左へずらす', { left: 850, right: 1040, bottom: 400 }, null, { translate: '-48px 0' }],
       ['左のナビバーの下に隠れる → ナビバーの右へずらす', { left: 20, right: 220, bottom: 400 }, 76, { translate: '64px 0' }],
-      ['下と左にはみ出す', { left: -5, right: 200, top: 738, bottom: 900, anchor: 700 }, null, { top: 'auto', bottom: '100%', 'margin-bottom': '6px', translate: '13px 0' }],
+      ['下と左にはみ出す', { left: -5, right: 200, top: 738, bottom: 900, anchor: 700 }, null, { top: 'auto', bottom: '100%', 'margin-bottom': 'var(--menu-gap, 6px)', translate: '13px 0' }],
     ] as const)('%s', (_n, rect, navRight, expected) => {
       const menu = place(rect, navRight);
       for (const k of ['top', 'bottom', 'margin-bottom', 'translate']) {

@@ -1,20 +1,30 @@
 <script lang="ts">
-  import { tick, type Snippet } from 'svelte';
-  import { menuPlacement } from './menuPlacement';
+  import { tick, untrack, type Snippet } from 'svelte';
+  import { MENU_GAP, menuPlacement, type MenuArea } from './menuPlacement';
 
-  // ポップアップのメニュー。見た目はグローバルの .menu（@3pino/design-system の components.css）、位置は class で使う側が決める。
-  // onclose を渡すと、外側を押したら閉じる透明な幕を出し、右クリックすると閉じたあと、その位置で右クリックしたものとして下の要素へ届け、Esc でも閉じる（Esc は、ここで止めて、下の画面の Esc（選択解除・パネルを閉じるなど）には届けない）。
-  // 開いたときに画面の下からはみ出すなら、上のほうが広いときだけ位置の基準（ボタン）の上側に出す（親の既定の位置は top: 100% + 6px を想定）。
-  // どちら側にも入りきらないときは、高さを抑えて中でスクロールさせる
+  // A popup menu. The look is the global .menu (components.css of @3pino/design-system); the caller places it with
+  // `class`. With `onclose`, a transparent backdrop closes it on a click outside (a right click closes it and is then
+  // sent on to the element under that point), and so does Escape, which stops here so that the screen underneath does
+  // not also act on it (clearing a selection, closing a panel). If it would run past the bottom of the screen and there
+  // is more room above, it opens above its anchor (the parent, with the default position top: 100% + 6px); if neither
+  // side has room, its height is limited and it scrolls. A menu that sets --menu-gap in its CSS keeps that gap instead
+  // of 6px (below through its own `top`, above here). `area` keeps it inside that rectangle instead of the whole screen;
+  // call place() after the anchor or the area has changed
   let {
     label,
+    role = 'menu',
     class: className = '',
     onclose,
+    area,
     children,
   }: {
     label?: string;
+    /** 'group' when the menu also holds a search field (give the box of the items role="menu") */
+    role?: 'menu' | 'group';
     class?: string;
     onclose?: () => void;
+    /** The rectangle to stay inside (the safe area, for example). Called at every measurement */
+    area?: () => MenuArea;
     children?: Snippet;
   } = $props();
 
@@ -48,15 +58,28 @@
     under.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, composed: true, button: 2, buttons: 0, clientX, clientY, screenX: ev.screenX, screenY: ev.screenY }));
   }
 
-  // 開いたとき（マウントしたとき）に一度だけ測る（測り方は menuPlacement.ts）。
-  // 使える横の範囲は画面ではなくシェルの中身（広い画面で左に縦に並ぶナビバーは含めない）
-  $effect(() => {
+  function measure(): void {
     if (!el) return;
-    const p = menuPlacement(el);
+    const p = menuPlacement(el, area?.());
     up = p.up;
     shift = p.shift;
     maxHeight = p.maxHeight;
+  }
+
+  // Measured once, when the menu appears (see menuPlacement.ts). Horizontally the usable range is the content of the
+  // shell, not the screen (without the side navigation bar of wide screens)
+  $effect(() => {
+    if (el) untrack(measure);
   });
+
+  /** Measures again, after the screen size or the position of the anchor has changed */
+  export async function place(): Promise<void> {
+    up = false;
+    shift = 0;
+    maxHeight = null;
+    await tick();
+    measure();
+  }
 </script>
 
 <svelte:window onkeydowncapture={onKey} />
@@ -64,16 +87,16 @@
 {#if onclose}
   <button type="button" class="menu-backdrop" aria-label="閉じる" onclick={onclose} oncontextmenu={backdropContext}></button>
 {/if}
-<!-- 上に出すときは、親の top の指定より強く（インラインで）上端を外し、ボタンの上に 6px 空けて置く -->
+<!-- Above the anchor: inline styles override the caller's `top`, and the same gap is kept above it -->
 <div
   bind:this={el}
   class="menu {className}"
   class:scroll={maxHeight !== null}
-  role="menu"
+  {role}
   aria-label={label}
   style:top={up ? 'auto' : null}
   style:bottom={up ? '100%' : null}
-  style:margin-bottom={up ? '6px' : null}
+  style:margin-bottom={up ? `var(--menu-gap, ${MENU_GAP}px)` : null}
   style:translate={shift ? `${shift}px 0` : null}
   style:max-height={maxHeight !== null ? `${maxHeight}px` : null}
 >

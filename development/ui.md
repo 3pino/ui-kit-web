@@ -14,7 +14,7 @@ Svelte でない側が DOM の要素を必要とするときは、使う側が S
 ## 目次
 
 - [アイコン](#アイコン)
-- [部品](#部品): [Icon](#icon) · [Button](#button) · [IconButton](#iconbutton) · [Toggle](#toggle) · [TextInput](#textinput) · [SegmentedButton](#segmentedbutton) · [NavBar](#navbar) · [Divider](#divider) · [SettingRow](#settingrow) · [Section](#section) · [StatusLine](#statusline) · [Slider](#slider) · [Menu / MenuItem](#menu--menuitem) · [Modal](#modal) · [PanelBar](#panelbar) · [Page](#page) · [SuggestList](#suggestlist) · [Select](#select) · [Picker](#picker)
+- [部品](#部品): [Icon](#icon) · [Button](#button) · [IconButton](#iconbutton) · [Toggle](#toggle) · [TextInput](#textinput) · [SegmentedButton](#segmentedbutton) · [NavBar](#navbar) · [Divider](#divider) · [SettingRow](#settingrow) · [Section](#section) · [StatusLine](#statusline) · [Slider](#slider) · [Menu / MenuItem](#menu--menuitem) · [Modal](#modal) · [PanelBar](#panelbar) · [Page](#page) · [SuggestList](#suggestlist) · [Select](#select)
 - [SortableList](#sortablelist)
 - [スライド遷移](#スライド遷移)
 - [部品の外から決めること](#部品の外から決めること)
@@ -163,9 +163,11 @@ fillIcon(existingSvg, 'dice-5');                                                
 
 | | |
 | --- | --- |
-| Svelte | `<Menu label class onclose>` と `<MenuItem icon iconSize danger disabled reason class onclick>` |
-| 状態 | `disabled` のとき、`reason` は項目名の下に小さく常に出る（ホバーのない画面でも読める）。`title` にも入る |
-| 置き場所 | 位置は使う側が `class` で決める（親の既定の位置は `top: 100% + 6px` を想定）。置いたときに一度のみ測り、下にはみ出して上のほうが広ければ上へ出し、左右にはみ出すなら横へずらす。左端がナビゲーションバー（`.nav-bar-side`）に隠れないよう、`.shell` の中にあるときは表示領域の左を基準に収める（測り方は `menuPlacement.ts`）。出す側にも入りきらないときは高さを抑え、`.scroll`（細いスクロールバー）でスクロールする |
+| Svelte | `<Menu label role class onclose area>` と `<MenuItem icon iconSize danger disabled reason checked class onclick>` |
+| 状態 | `disabled` のとき、`reason` は項目名の下に小さく常に出る（ホバーのない画面でも読める）。`title` にも入る。`checked`（`true` / `false`）を渡すと、値を 1 つ選ぶ項目（`role="menuitemradio"` と `aria-checked`）。今の値の印は children に書く |
+| 役割 | `role` の既定は `menu`。検索欄なども中に置くときは `group` にして、項目の入れ物を `role="menu"` にする |
+| 置き場所 | 位置は使う側が `class` で決める（親の既定の位置は `top: 100% + 6px` を想定）。すき間を変えるときは、CSS で `--menu-gap` を px で指定して `top: calc(100% + var(--menu-gap))` にする。上へ出すときも同じすき間になる。置いたときに一度測り、下にはみ出して上のほうが広ければ上へ出し、左右にはみ出すなら横へずらす。左端がナビゲーションバー（`.nav-bar-side`）に隠れないよう、`.shell` の中にあるときは表示領域の左を基準に収める（測り方は `menuPlacement.ts`）。出す側にも入りきらないときは高さを抑え、`.scroll`（細いスクロールバー）でスクロールする |
+| 範囲 | 画面全体ではなく特定の範囲（安全域の内側など）に収めるときは、`area={() => ({ top, right, bottom, left })}`（ビューポートの座標）を渡す。開いたまま基準の位置や画面の大きさが変わったら、`bind:this` した部品の `place()` で測り直す |
 
 `<Menu>` は、幕（`onclose` があるとき）と本体の 2 つの兄弟の要素を作ります。閉じるのは呼んだ側です（`onclose` の中で親が外す）。`onclose` があるときは、Esc でも `onclose` を呼びます（日本語変換中の Esc は除く）。幕を右クリックすると、`onclose` を呼んだあと、その位置にある下の要素へ `contextmenu` を改めて届けます。
 
@@ -204,7 +206,7 @@ fillIcon(existingSvg, 'dice-5');                                                
 
 ### Select
 
-値を 1 つ選ぶ欄。`<select>` の代わりに使います。**Android では**、押すと [Picker](#picker)（Fixplor のフォルダジャンプと同じ見た目の一覧）を開きます。他の OS では標準の `<select class="select">` のままです。操作のメニューには使わず、`Menu` を使います。
+値を 1 つ選ぶ欄。`<select>` の代わりに使います。**Android では**、押すと欄のすぐ近くにメニュー（[Menu](#menu--menuitem) と同じ見た目）を開きます。他の OS では標準の `<select class="select">` のままです。操作のメニューには使わず、`Menu` を使います。
 
 ```svelte
 <!-- before -->
@@ -226,26 +228,11 @@ fillIcon(existingSvg, 'dice-5');                                                
 | --- | --- |
 | Svelte | `<Select value={v} options={[{ value, label, detail?, disabled? }]} label="..." onchange={(v) => ...} />`。値は文字列か数で、`onchange` にはその値がそのまま渡る。`id` など他の属性は `<select>`・ボタンに渡る |
 | 引数 | `placeholder`（値に合う選択肢が無いときの文）、`search`（一覧に検索欄。長い一覧向け）、`disabled`、`picker`（Android の判定を変える。画面の確認用）。`placeholder` と `search` は Android のみ |
-| クラス | `.select`（Android の閉じた状態は `<button class="select picker-trigger">`）。`class` に当てるスタイルは `:global(...)` で書く（スコープ付きのままだと未使用として消え、どの OS でも当たらない）。要素名の `select` は外す（Android ではボタン） |
-| 状態 | 開くと今の値の行にフォーカスし、右端に印を出す（読み上げは「選択中」）。`disabled` の選択肢は Android の一覧に出さない。開いている間に欄が `disabled` になると閉じる。選択肢が変わっても、強調は同じ値を追う |
-
-### Picker
-
-一覧から 1 つ選ぶモーダル（検索欄は任意）。`Select` の他、候補を自分で出す画面（Fixplor のフォルダジャンプなど）が使います。開いている間のみ `mount` し、`onpick`・`onclose` で外します。
-
-```svelte
-<Picker title="フォルダへジャンプ" items={hits} key={(e) => e.key} bind:index search bind:query onkeydown={onKey} {onclose} onpick={pick}>
-  {#snippet item(e)}<span class="picker-text"><span class="picker-label">{e.label}</span><span class="picker-detail">{e.title}</span></span>{/snippet}
-  {#snippet footer()}...{/snippet}
-</Picker>
-```
-
-| | |
-| --- | --- |
-| クラス | `.picker`（`body` の直下。中は `Modal`）/ `.picker-list` / `-text` / `-label` / `-detail` / `-check` / `-empty` / `-footer` |
-| 閉じる操作 | Esc（外側の `Modal` やアプリのキー操作には届けない）、外側のタップ、戻る操作（`setBackLayer` を登録したアプリ）。閉じると元のフォーカスに戻る |
-| キー | 上下・Home・End・Enter・Space・Tab（選ばずに閉じる）。`search` のときは検索欄が受け（上下・Enter・Tab）、`onkeydown` が `true` を返したキーは何もしない。検索の語が変わると先頭の候補を強調する。変換中のキーは扱わない |
-| 候補が無いとき | `empty`（既定は「見つかりません」。`null` で出さない） |
+| クラス | `.select`（Android の閉じた状態は `<button class="select picker-trigger">`）。`class` に当てるスタイルは `:global(...)` で書く（スコープ付きのままだと未使用として消え、どの OS でも当たらない）。要素名の `select` は外す（Android ではボタン）。開いた一覧は `body` の直下の `.picker` の中の `.menu.picker-menu`（`.picker-anchor` / `-list` / `-text` / `-label` / `-detail` / `-check` / `-active` / `-search` / `-empty`） |
+| 状態 | 開くと今の値の行を背景と右端の印で示し、その行にフォーカスする。`search` のときは検索欄にフォーカスする。読み上げにはモーダルのダイアログになり、項目は `menuitemradio` の選択状態を持つ。`disabled` の選択肢は Android の一覧に出さない。開いている間に欄が `disabled` になると閉じる。選択肢が変わっても、強調は同じ値を追う |
+| 置き場所 | 欄の 2px 下。下に入りきらず上のほうが広ければ、2px 上。画面の右寄りの欄では右端をそろえる。幅は欄以上（最小 12em）。高さは画面の半分までで、超える分は中でスクロールする。安全域と画面のキーボードは避け、画面の回転などで欄が動いたり、選択肢が増減したりすれば置き直す。`Modal` の中から開いても、その上に重なる |
+| 閉じる操作 | 外側のタップ・長押し・右クリック（透明な `.menu-backdrop`。下の画面や `Modal` には届かない）、戻る操作（`setBackLayer` を登録したアプリ）、Esc（外側の `Modal` やアプリのキー操作には届けない）、Tab。閉じると欄にフォーカスを戻す。欄が隠れた場合は、次に置き直すときに閉じる |
+| キー | 上下・Home・End・Enter・Space・Tab（選ばずに閉じる）。`search` のときは検索欄が受け（上下・Enter・Tab）、検索の語が変わると先頭の候補を強調する。候補が無ければ「見つかりません」。変換中のキーは扱わない |
 
 ---
 
@@ -285,7 +272,7 @@ fillIcon(existingSvg, 'dice-5');                                                
 | `defineBuiltinIcon(name, { body, attrs })` | アプリの独自のアイコン（ロゴなど）。上書きできない | なし |
 | `registerIcon(name, svg)` | あとから足すアイコン（プラグインなど）。返り値の関数で外す | なし |
 | `setIconResolver((name) => IconDef \| 'pending' \| null)` | 名前の検索方法。`'pending'` を返したら、読み込めたときに `rerender()` を呼ぶ。`null` で Lucide に戻す | Lucide |
-| `setBackLayer((close) => remove)` | 開いている `Picker`・`Select` の一覧を、戻る操作（Android の戻るボタンなど）で閉じる登録。アプリは起動時に 1 回、自分の重なりの関数（`(close) => ui.pushLayer(close)`）を渡す。`@3pino/app-kit-web` の `startAppShell` を使うアプリは、`startAppShell` が登録するので呼ばない | 登録なし（戻る操作では閉じない） |
+| `setBackLayer((close) => remove)` | 開いている `Select` の一覧を、戻る操作（Android の戻るボタンなど）で閉じる登録。アプリは起動時に 1 回、自分の重なりの関数（`(close) => ui.pushLayer(close)`）を渡す。`@3pino/app-kit-web` の `startAppShell` を使うアプリは、`startAppShell` が登録するので呼ばない | 登録なし（戻る操作では閉じない） |
 | `setHaptics((ms) => void)` | 短い振動の方法（長押しの合図）。`null` で既定に戻し、返り値は差し替える前のもの | `navigator.vibrate` |
 
 トースト・確認ダイアログ・戻る操作など、アプリの機能に結びつくものは、このパッケージには含めません。

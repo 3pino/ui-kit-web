@@ -10,6 +10,7 @@
     danger = false,
     disabled = false,
     reason,
+    checked,
     class: className = '',
     onclick,
     children,
@@ -22,6 +23,8 @@
     disabled?: boolean;
     /** 押せないときの理由（無効のときだけ出す） */
     reason?: string;
+    /** A choice of one value (menuitemradio): true for the current one. The visible mark goes in the children */
+    checked?: boolean;
     class?: string;
     onclick?: (e: MouseEvent) => void;
     children?: Snippet;
@@ -32,7 +35,8 @@
   type="button"
   class="menu-item {className}"
   class:menu-item-danger={danger}
-  role="menuitem"
+  role={checked === undefined ? 'menuitem' : 'menuitemradio'}
+  aria-checked={checked}
   {disabled}
   aria-disabled={disabled || undefined}
   title={disabled ? reason : undefined}
