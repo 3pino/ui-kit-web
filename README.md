@@ -53,6 +53,7 @@ const el = host.firstElementChild;   // <button class="toggle toggle-on" role="s
 
 ```sh
 npm install
+git config core.hooksPath .githooks   # 一度だけ。commit の前に誤字、push の前に CI の検査（コンパイルの要らないもの）を動かす
 npm run check   # 型
 npm test        # 部品・アイコン・並べ替え・メニューの位置の試験（components.test.ts など）
 ```
