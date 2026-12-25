@@ -99,6 +99,8 @@
   function reposition(): void {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(async () => {
+      // A field that has been hidden since (display: none around it) closes the list instead of moving it away
+      if (field.checkVisibility?.() === false) return onclose();
       anchor();
       await tick();
       await menu?.place();
@@ -196,12 +198,30 @@
     const at = rows().indexOf(e.target as HTMLElement);
     if (at >= 0) highlight(at);
   }
+
+  // A long press (or right click) outside the list only closes it, like a tap. Caught before Menu, which would pass a
+  // contextmenu on to what is underneath
+  function onContextMenu(e: MouseEvent): void {
+    if (!(e.target as Element).classList.contains('menu-backdrop')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    onclose();
+  }
 </script>
 
 <svelte:window onkeydowncapture={onWindowKey} onresize={reposition} />
 
 <!-- A modal dialog, so that a screen reader stays in the list (and its backdrop button) until it closes -->
-<div bind:this={layer} class="picker" role="dialog" aria-modal="true" aria-label={label} tabindex="-1" onfocusin={onFocusIn}>
+<div
+  bind:this={layer}
+  class="picker"
+  role="dialog"
+  aria-modal="true"
+  aria-label={label}
+  tabindex="-1"
+  onfocusin={onFocusIn}
+  oncontextmenucapture={onContextMenu}
+>
   {#if box}
     <div
       class="picker-anchor"

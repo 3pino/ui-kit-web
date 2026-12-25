@@ -362,6 +362,32 @@ describe('Select (menu)', () => {
     expect(onchange).not.toHaveBeenCalled();
   });
 
+  it('closes on a long press outside the list, without passing it on to what is underneath', async () => {
+    const under = document.body.appendChild(document.createElement('button'));
+    const passed = vi.fn();
+    under.addEventListener('contextmenu', passed);
+    const original = document.elementFromPoint;
+    document.elementFromPoint = () => under;
+    cleanups.push(() => (document.elementFromPoint = original));
+    const { onchange } = await open();
+    const press = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+    backdrop().dispatchEvent(press);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(menu()).toBeNull();
+    expect(press.defaultPrevented).toBe(true);
+    expect(passed).not.toHaveBeenCalled();
+    expect(onchange).not.toHaveBeenCalled();
+  });
+
+  it('closes instead of moving when its field has been hidden', async () => {
+    const { trigger } = await open();
+    // jsdom has no checkVisibility; a browser returns false under display: none
+    trigger.checkVisibility = () => false;
+    window.dispatchEvent(new Event('resize'));
+    await frame();
+    expect(menu()).toBeNull();
+  });
+
   it('closes on back through the registered layer and removes it', async () => {
     let back: (() => void) | undefined;
     const remove = vi.fn();
