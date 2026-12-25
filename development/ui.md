@@ -1,6 +1,6 @@
 # UI 部品
 
-最終更新: v0.5.0
+最終更新: v0.5.1
 
 [3pino Works](https://github.com/3pino/works) のアプリと、共通の部品（app-kit-web・viewer-kit-web・explorer-kit）が使う、Svelte 5 の UI 部品です。
 
@@ -285,7 +285,7 @@ fillIcon(existingSvg, 'dice-5');                                                
 | `defineBuiltinIcon(name, { body, attrs })` | アプリの独自のアイコン（ロゴなど）。上書きできない | なし |
 | `registerIcon(name, svg)` | あとから足すアイコン（プラグインなど）。返り値の関数で外す | なし |
 | `setIconResolver((name) => IconDef \| 'pending' \| null)` | 名前の検索方法。`'pending'` を返したら、読み込めたときに `rerender()` を呼ぶ。`null` で Lucide に戻す | Lucide |
-| `setBackLayer((close) => remove)` | 開いている `Picker`・`Select` の一覧を、戻る操作（Android の戻るボタンなど）で閉じる登録。アプリは起動時に 1 回、自分の重なりの関数（`(close) => ui.pushLayer(close)`）を渡す | 登録なし（戻る操作では閉じない） |
+| `setBackLayer((close) => remove)` | 開いている `Picker`・`Select` の一覧を、戻る操作（Android の戻るボタンなど）で閉じる登録。アプリは起動時に 1 回、自分の重なりの関数（`(close) => ui.pushLayer(close)`）を渡す。`@3pino/app-kit-web` の `startAppShell` を使うアプリは、`startAppShell` が登録するので呼ばない | 登録なし（戻る操作では閉じない） |
 | `setHaptics((ms) => void)` | 短い振動の方法（長押しの合図）。`null` で既定に戻し、返り値は差し替える前のもの | `navigator.vibrate` |
 
 トースト・確認ダイアログ・戻る操作など、アプリの機能に結びつくものは、このパッケージには含めません。
