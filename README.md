@@ -5,7 +5,7 @@
 **[3pino Works](https://github.com/3pino/works)** のアプリ共通の UI 部品（Svelte 5）。
 各アプリの他、共通の部品の [@3pino/app-kit-web](https://github.com/3pino/app-kit-web)・[@3pino/viewer-kit-web](https://github.com/3pino/viewer-kit-web)・[@3pino/explorer-kit](https://github.com/3pino/fixplor/tree/main/packages/explorer-kit) も使います。
 
-- **Svelte の部品**: `Button` `IconButton` `Icon` `Toggle` `TextInput` `SegmentedButton` `NavBar` `Divider` `SettingRow` `Section` `StatusLine` `Slider` `Menu` `MenuItem` `Modal` `PanelBar` `Page` `SuggestList` `SortableList` `Select`
+- **Svelte の部品**: `Button` `IconButton` `Icon` `Toggle` `TextInput` `SegmentedButton` `NavBar` `Divider` `SettingRow` `Section` `StatusLine` `Loader` `Slider` `Menu` `MenuItem` `Modal` `PanelBar` `Page` `SuggestList` `SortableList` `Select`
 - **DOM の作り手は出しません**。Svelte でない側が DOM の要素を必要とするとき（Disnans のプラグイン向けの `disnans.ui` など）は、使う側がこの部品を `mount` して、できた要素を渡します
 - **並べ替えの計算・ジェスチャー・振動・スライド遷移**: `@3pino/ui-kit-web/sortable` `@3pino/ui-kit-web/gesture` `@3pino/ui-kit-web/haptics` `@3pino/ui-kit-web/slide` `@3pino/ui-kit-web/slide.svelte`
 - **アイコン**（`@3pino/ui-kit-web/icons`）: 名前から引く登録簿（Lucide Icons など）。アプリのロゴや brand icons は `@3pino/ui-kit-web/brandIcons`

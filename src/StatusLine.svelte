@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Component, Snippet } from 'svelte';
-  import LoaderCircle from '@lucide/svelte/icons/loader-circle';
   import Icon from './Icon.svelte';
+  import Loader from './Loader.svelte';
 
   // アイコン付きの1行の状態表示。見た目はグローバルの .status-line（@3pino/design-system の components.css）
   let {
@@ -14,16 +14,16 @@
     kind?: 'default' | 'muted' | 'ok' | 'accent' | 'warn' | 'error';
     /** アイコン（Svelte の部品か、アイコンの名前） */
     icon?: Component<{ size?: number }> | string;
-    /** 回るアイコンを出す（icon より優先） */
+    /** 処理中の行。回るアイコン（Loader。icon より優先）を出し、行全体を少し待ってから出す */
     busy?: boolean;
     class?: string;
     children?: Snippet;
   } = $props();
 </script>
 
-<p class="status-line {kind === 'default' ? '' : `status-line-${kind}`} {className}">
+<p class="status-line {kind === 'default' ? '' : `status-line-${kind}`} {className}" class:status-line-busy={busy}>
   {#if busy}
-    <LoaderCircle size={15} class="spin" />
+    <Loader size={15} label="" />
   {:else if typeof icon === 'string'}
     <Icon {icon} size={15} />
   {:else if icon}

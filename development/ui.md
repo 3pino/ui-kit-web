@@ -14,7 +14,7 @@ Svelte でない側が DOM の要素を必要とするときは、使う側が S
 ## 目次
 
 - [アイコン](#アイコン)
-- [部品](#部品): [Icon](#icon) · [Button](#button) · [IconButton](#iconbutton) · [Toggle](#toggle) · [TextInput](#textinput) · [SegmentedButton](#segmentedbutton) · [NavBar](#navbar) · [Divider](#divider) · [SettingRow](#settingrow) · [Section](#section) · [StatusLine](#statusline) · [Slider](#slider) · [Menu / MenuItem](#menu--menuitem) · [Modal](#modal) · [PanelBar](#panelbar) · [Page](#page) · [SuggestList](#suggestlist) · [Select](#select)
+- [部品](#部品): [Icon](#icon) · [Button](#button) · [IconButton](#iconbutton) · [Toggle](#toggle) · [TextInput](#textinput) · [SegmentedButton](#segmentedbutton) · [NavBar](#navbar) · [Divider](#divider) · [SettingRow](#settingrow) · [Section](#section) · [StatusLine](#statusline) · [Loader](#loader) · [Slider](#slider) · [Menu / MenuItem](#menu--menuitem) · [Modal](#modal) · [PanelBar](#panelbar) · [Page](#page) · [SuggestList](#suggestlist) · [Select](#select)
 - [SortableList](#sortablelist)
 - [スライド遷移](#スライド遷移)
 - [部品の外から決めること](#部品の外から決めること)
@@ -66,18 +66,19 @@ fillIcon(existingSvg, 'dice-5');                                                
 
 | | |
 | --- | --- |
-| クラス | `.btn`（`.primary` / `.danger` / `.ghost` / `.btn-icon-only`） |
+| クラス | `.btn`（`.primary` / `.danger` / `.ghost` / `.btn-icon-only` / `.btn-busy`） |
 | Svelte | `<Button variant="primary" icon={Upload} onclick={...}>配布</Button>`。`type` の既定は `button`（送信は `type="submit"`）。他の属性はそのまま `<button>` に渡る |
 | 中身 | アイコン（文字つきは 15px、アイコンのみは 18px）→ 文字 |
 | 状態 | `variant`: `default` / `primary` / `danger` / `ghost`（枠も背景もなく、ホバーで背景に色が付く）。`disabled`。中身（文字）がなくて `icon` のみなら `.btn-icon-only`（正方形。`label` が必須） |
+| 処理中 | `busy` のあいだは押せない（`disabled` と `aria-busy`）。少し待ってから、中身の上に [Loader](#loader) を重ねる（幅と読み上げの名前は変わらない）。「保存中」のように文字は変えない |
 
 ### IconButton
 
 | | |
 | --- | --- |
-| クラス | `.icon-btn`（`.active`） |
+| クラス | `.icon-btn`（`.active` / `.icon-btn-busy`） |
 | Svelte | `<IconButton label="閉じる" icon={X} onclick={...} />`、または中身にアイコンを書く。枠のないアイコンのみのボタン。`label` は `aria-label`（必須）。`iconSize` の既定は 18 |
-| 状態 | `active`（押されている） |
+| 状態 | `active`（押されている）。`busy`（Button と同じ。アイコンの代わりに [Loader](#loader)） |
 
 ### Toggle
 
@@ -106,9 +107,10 @@ fillIcon(existingSvg, 'dice-5');                                                
 
 | | |
 | --- | --- |
-| クラス | `.nav-bar` / `.nav-bar-item`（`-selected`） / `-item-icon` / `-item-badge`（`.badge` も付く） / `-item-alert` / `-item-label` |
+| クラス | `.nav-bar` / `-indicator` / `.nav-bar-item`（`-selected`） / `-item-icon` / `-item-badge`（`.badge` も付く） / `-item-alert` / `-item-label` |
 | Svelte | `<NavBar items={[{ id, label, icon, badge?, alert? }]} selected={...} label="メニュー" onselect={...} />`。広い画面では `class="nav-bar-side"` を足すと左に縦に並ぶ。選択は親が持つ |
 | 状態 | 選択中は `.nav-bar-item-selected` と `aria-current="page"`。`badge` が 0・空文字列・`null`・未指定なら出さない。アイコンは 22px。`alert`（読み上げ用の文言）を渡すと、新しいものがあることを示す点を出す |
+| 選択の動き | 選択の背景（`.nav-bar-indicator`）は、`selected` が変わるとその項目まで滑る。最初の表示、選択なしからの選択、非表示から戻ったとき、項目の増減、大きさの変化（画面の回転、文字の大きさ）では、滑らせずに置く。動きを減らす設定と高コントラストでは滑らない。要素はつねにナビの最初の子なので、項目は `.nav-bar-item` で選ぶ（`:first-child` などは使わない） |
 
 ### Divider
 
@@ -123,6 +125,7 @@ fillIcon(existingSvg, 'dice-5');                                                
 | --- | --- |
 | クラス | `.setting-row` / `-button` / `-icon` / `-info` / `-name` / `-description` / `-control` / `-control-slot` / `-control-hidden` / `-chevron` / `-delete` |
 | Svelte | `<SettingRow name="..." description="..." icon="..."> {#snippet control()}<Toggle ... />{/snippet} </SettingRow>` |
+| 処理中 | `busy` で、左のアイコンの位置に [Loader](#loader) を出す（行の名前が「起動中」などの状態を表すとき） |
 | 他の使い方 | `onclick`（行全体が ghost ボタン `.setting-row-button` になり、右端に `chevron-right` `.setting-row-chevron` が付く。読み上げの名前は `name`、`control` は状態表示など飾りのみにする）、`deleting` / `ondelete` / `deleteLabel`（編集モードの ×。`deleteLabel` の既定は「削除」） |
 | 包み | 右側の操作は `<div class="setting-row-control-slot">` で包みます（編集モードで操作のみを隠すため） |
 
@@ -138,9 +141,30 @@ fillIcon(existingSvg, 'dice-5');                                                
 
 | | |
 | --- | --- |
-| クラス | `.status-line`（`-muted` / `-ok` / `-accent` / `-warn` / `-error`） |
+| クラス | `.status-line`（`-muted` / `-ok` / `-accent` / `-warn` / `-error` / `-busy`） |
 | Svelte | `<StatusLine kind="ok" icon={CircleCheck}>最新です</StatusLine>`。`icon` は Svelte のアイコン部品か、アイコンの名前 |
-| 状態 | `busy` で回るアイコン（`.spin`。`icon` より優先）。アイコンは 15px |
+| 状態 | `busy` で [Loader](#loader) のアイコン（`icon` より優先）を出し、行全体を少し待ってから出す。アイコンは 15px |
+
+### Loader
+
+読み込み中・処理中の表示は、すべてこれにそろえます。Lucide の `loader-circle` が回り、画面に文字は出しません。
+
+```svelte
+<Loader />                  <!-- 行や要素の中（16px） -->
+<Loader center />           <!-- 画面や領域の中央（24px） -->
+<Loader label="検索中" />    <!-- 読み上げの名前 -->
+```
+
+| | |
+| --- | --- |
+| クラス | `.loader`（`.loader-center`） / `.loader-icon`（`.spin`） |
+| Svelte | `<Loader size center label class />`。`size` の既定は 16（`center` は 24） |
+| 読み上げ | `label`（既定は「読み込み中」）を `.sr-only` に置き、`role="status"`。隣の文字やボタンの名前で分かるときは `label=""`（飾り） |
+| 待ち時間 | すぐ終わる処理で一瞬だけ出ないように、200ms のあいだは出さない（CSS 変数 `--loader-delay` で変える） |
+| 動きを減らす設定 | 回さずに、ゆっくり濃淡を変える |
+| 位置 | `center` は、親の縦横の中央。`Page` の中身がこれのみなら画面の中央 |
+
+文字を添えるのは、アイコンのみでは何をしているか分からないとき（ダウンロードの割合、時間のかかる処理）のみです。そのときは `<StatusLine busy>ダウンロード中 40%</StatusLine>` を使います。回るアイコンや「読み込み中…」の文字は、部品の外では作りません。
 
 ### Slider
 
