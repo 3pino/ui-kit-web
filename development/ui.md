@@ -106,9 +106,10 @@ fillIcon(existingSvg, 'dice-5');                                                
 
 | | |
 | --- | --- |
-| クラス | `.nav-bar` / `.nav-bar-item`（`-selected`） / `-item-icon` / `-item-badge`（`.badge` も付く） / `-item-alert` / `-item-label` |
+| クラス | `.nav-bar` / `-indicator` / `.nav-bar-item`（`-selected`） / `-item-icon` / `-item-badge`（`.badge` も付く） / `-item-alert` / `-item-label` |
 | Svelte | `<NavBar items={[{ id, label, icon, badge?, alert? }]} selected={...} label="メニュー" onselect={...} />`。広い画面では `class="nav-bar-side"` を足すと左に縦に並ぶ。選択は親が持つ |
 | 状態 | 選択中は `.nav-bar-item-selected` と `aria-current="page"`。`badge` が 0・空文字列・`null`・未指定なら出さない。アイコンは 22px。`alert`（読み上げ用の文言）を渡すと、新しいものがあることを示す点を出す |
+| 選択の動き | 選択の背景（`.nav-bar-indicator`）は、`selected` が変わるとその項目まで滑る。最初の表示、選択なしからの選択、非表示から戻ったとき、項目の増減、大きさの変化（画面の回転、文字の大きさ）では、滑らせずに置く。動きを減らす設定と高コントラストでは滑らない。要素はつねにナビの最初の子なので、項目は `.nav-bar-item` で選ぶ（`:first-child` などは使わない） |
 
 ### Divider
 
