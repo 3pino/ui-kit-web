@@ -1,6 +1,6 @@
 # @3pino/ui-kit-web
 
-最終更新: v0.6.0
+最終更新: v0.7.0
 
 **[3pino Works](https://github.com/3pino/works)** のアプリ共通の UI 部品（Svelte 5）。
 各アプリの他、共通の部品の [@3pino/app-kit-web](https://github.com/3pino/app-kit-web)・[@3pino/viewer-kit-web](https://github.com/3pino/viewer-kit-web)・[@3pino/explorer-kit](https://github.com/3pino/fixplor/tree/main/packages/explorer-kit) も使います。
@@ -17,7 +17,7 @@ CSS は [@3pino/design-system](https://github.com/3pino/design-system) のクラ
 ## 使い方
 
 ```sh
-npm install git+https://github.com/3pino/ui-kit-web.git#v0.6.0
+npm install git+https://github.com/3pino/ui-kit-web.git#v0.7.0
 ```
 
 開発サーバーの依存の事前バンドルは JS のみを想定しているので、取り込む側の `vite.config.ts` で外してください。

@@ -1,6 +1,6 @@
 # UI 部品
 
-最終更新: v0.6.0
+最終更新: v0.7.0
 
 [3pino Works](https://github.com/3pino/works) のアプリと、共通の部品（app-kit-web・viewer-kit-web・explorer-kit）が使う、Svelte 5 の UI 部品です。
 
