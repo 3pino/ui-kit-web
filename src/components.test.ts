@@ -5,13 +5,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, flushSync, mount, unmount, type Component } from 'svelte';
 import CircleCheck from '@lucide/svelte/icons/circle-check';
 import { setLucideForTest } from './icons.svelte';
+import Button from './Button.svelte';
 import IconButton from './IconButton.svelte';
+import Loader from './Loader.svelte';
 import Menu from './Menu.svelte';
 import MenuItem from './MenuItem.svelte';
 import Modal from './Modal.svelte';
 import Page from './Page.svelte';
 import PanelBar from './PanelBar.svelte';
 import Section from './Section.svelte';
+import SettingRow from './SettingRow.svelte';
 import Slider from './Slider.svelte';
 import StatusLine from './StatusLine.svelte';
 import SuggestList from './SuggestList.svelte';
@@ -315,9 +318,77 @@ describe('StatusLine', () => {
     expect(byName.firstElementChild?.getAttribute('width')).toBe('15');
     const byComp = first(StatusLine, { icon: CircleCheck });
     expect(byComp.firstElementChild?.getAttribute('width')).toBe('15');
-    const busy = first(StatusLine, { busy: true, icon: 'circle-check' });
-    expect(busy.firstElementChild?.getAttribute('class')).toContain('spin');
+    const busy = first(StatusLine, { busy: true, icon: 'circle-check', children: html('<i>作成中</i>') });
+    expect(classes(busy)).toEqual(['status-line', 'status-line-busy']);
     expect(busy.querySelectorAll('svg')).toHaveLength(1);
+    expect(busy.querySelector('.loader > svg.spin')?.getAttribute('width')).toBe('15');
+    // The line's own text says what is going on: the loader reads out nothing
+    expect(busy.querySelector('.loader')?.getAttribute('aria-hidden')).toBe('true');
+    expect(busy.textContent?.trim()).toBe('作成中');
+  });
+});
+
+describe('Loader', () => {
+  it('画面に文字は出さず、読み上げの名前は .sr-only', () => {
+    const l = first(Loader, {});
+    expect(classes(l)).toEqual(['loader']);
+    expect(l.getAttribute('role')).toBe('status');
+    expect(l.getAttribute('aria-hidden')).toBeNull();
+    const svg = l.querySelector('svg')!;
+    expect(svg.getAttribute('class')).toContain('lucide-loader-circle');
+    expect(svg.classList.contains('spin') && svg.classList.contains('loader-icon')).toBe(true);
+    expect(svg.getAttribute('aria-hidden')).toBe('true');
+    expect(svg.getAttribute('width')).toBe('16');
+    expect(l.querySelector('.sr-only')?.textContent).toBe('読み込み中');
+    expect(l.textContent).toBe('読み込み中');
+  });
+
+  it('中央（24px）、大きさと名前の指定、名前が空なら飾り', () => {
+    const c = first(Loader, { center: true, label: '検索中', class: 'extra' });
+    expect(classes(c)).toEqual(['extra', 'loader', 'loader-center']);
+    expect(c.querySelector('svg')?.getAttribute('width')).toBe('24');
+    expect(c.textContent).toBe('検索中');
+    const d = first(Loader, { size: 12, label: '' });
+    expect(d.querySelector('svg')?.getAttribute('width')).toBe('12');
+    expect(d.getAttribute('role')).toBeNull();
+    expect(d.getAttribute('aria-hidden')).toBe('true');
+    expect(d.textContent).toBe('');
+  });
+});
+
+describe('busy', () => {
+  it('Button: 押せず、中身（名前）はそのままで、loader を重ねる', () => {
+    const b = first(Button, { busy: true, icon: CircleCheck, children: html('<span>保存</span>') }) as HTMLButtonElement;
+    expect(classes(b)).toEqual(['btn', 'btn-busy']);
+    expect(b.disabled).toBe(true);
+    expect(b.getAttribute('aria-busy')).toBe('true');
+    expect(b.textContent).toBe('保存');
+    expect(b.lastElementChild?.matches('.loader[aria-hidden="true"]')).toBe(true);
+    expect(b.querySelector('.loader > svg')?.getAttribute('width')).toBe('15');
+  });
+
+  it('Button: busy でなければ何も変わらない（disabled は渡したまま）', () => {
+    const b = first(Button, { children: html('<span>保存</span>') }) as HTMLButtonElement;
+    expect(classes(b)).toEqual(['btn']);
+    expect(b.disabled).toBe(false);
+    expect(b.hasAttribute('aria-busy')).toBe(false);
+    expect(b.querySelector('.loader')).toBeNull();
+    expect((first(Button, { disabled: true }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('IconButton: 押せず、loader を重ねる', () => {
+    const b = first(IconButton, { label: '確認', icon: CircleCheck, busy: true }) as HTMLButtonElement;
+    expect(classes(b)).toEqual(['icon-btn', 'icon-btn-busy']);
+    expect(b.disabled).toBe(true);
+    expect(b.getAttribute('aria-label')).toBe('確認');
+    expect(b.querySelector('.loader > svg')?.getAttribute('width')).toBe('18');
+  });
+
+  it('SettingRow: アイコンの位置に loader', () => {
+    const row = first(SettingRow, { name: '起動中', icon: CircleCheck, busy: true });
+    expect(row.querySelectorAll('svg')).toHaveLength(1);
+    expect(row.firstElementChild?.matches('.loader.setting-row-icon[aria-hidden="true"]')).toBe(true);
+    expect(row.textContent?.trim()).toBe('起動中');
   });
 });
 

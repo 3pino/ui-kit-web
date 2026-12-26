@@ -4,6 +4,7 @@
   import X from '@lucide/svelte/icons/x';
   import Icon from './Icon.svelte';
   import IconButton from './IconButton.svelte';
+  import Loader from './Loader.svelte';
   import type { IconRef } from './icons.svelte';
 
   // One setting row: optional left icon, name and description, and right-hand control.
@@ -16,6 +17,7 @@
     name,
     description,
     icon,
+    busy = false,
     class: className = '',
     control,
     onclick,
@@ -27,6 +29,8 @@
     description?: string;
     /** Optional icon shown to the left of the label (icon name or Svelte component). */
     icon?: IconRef;
+    /** The state the row names is in progress (起動中・接続中): the loader takes the icon's place. */
+    busy?: boolean;
     class?: string;
     control?: Snippet;
     /** Makes the whole row a clickable button and renders a trailing chevron-right. */
@@ -41,7 +45,7 @@
 </script>
 
 {#snippet content()}
-  {#if icon}<Icon {icon} size={20} class="setting-row-icon" />{/if}
+  {#if busy}<Loader size={20} label="" class="setting-row-icon" />{:else if icon}<Icon {icon} size={20} class="setting-row-icon" />{/if}
   <div class="setting-row-info">
     <div class="setting-row-name">{name}</div>
     {#if description}<div class="setting-row-description">{description}</div>{/if}
