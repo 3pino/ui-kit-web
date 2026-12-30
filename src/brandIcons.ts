@@ -7,12 +7,12 @@ import { defineBuiltinIcon, type IconDef } from './icons.svelte';
 export const BRAND_ICONS: Readonly<Record<string, IconDef>> = {
   /** disnans のロゴ */
   'disnans-logo': {
-    body: '<path d="m3.6 17.4-1.065 3.29a1 1 0 001.236 1.168l3.413-.998A10 10 0 103.6 6.4z"/>',
+    body: '<path d="M4 6.708V17.333a2 2 0 0 1-.4 1.2L2.2 20.4a1 1 0 0 0 1.057 1.567l3.413-.998a2 2 0 0 1 1.099.092A10 10 0 1 0 4.5 5.386A2 2 0 0 0 4 6.708z"/>',
     attrs: {},
   },
   /** fixplor のロゴ */
   'fixplor-logo': {
-    body: '<path d="M14 3H6a4 4 0 0 0-4 4V21"/><path d="M3 11h7"/><path d="M14 7v2a2 2 0 0 0 2 2H20a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H6"/>',
+    body: '<path d="M14 3H4a2 2 0 0 0-2 2v16"/><path d="M3 11h7"/><path d="M14 7v2a2 2 0 0 0 2 2H20a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H6"/>',
     attrs: {},
   },
   /** kakiume のロゴ */
