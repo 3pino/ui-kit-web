@@ -1,6 +1,6 @@
 # UI 部品
 
-最終更新: v0.7.1
+最終更新: v0.8.6
 
 [3pino Works](https://github.com/3pino/works) のアプリと、共通の部品（app-kit-web・viewer-kit-web・explorer-kit）が使う、Svelte 5 の UI 部品です。
 
@@ -32,7 +32,7 @@ Svelte でない側が DOM の要素を必要とするときは、使う側が S
 
 見つからない名前は空のアイコンになり、コンソールに警告が出ます。
 
-**共通の独自アイコン**（`pinohub-logo`・`disnans-logo`・`fixplor-logo`・`kakiume-logo`・`offsave-logo`・`widfull-logo` などのアプリのロゴ（線画は 3pino/works の `apps.json` と同じ。CI の `check-app --brand-icons` で照らし合わせる）や、`brand-git` などの brand icons）は、`@3pino/ui-kit-web` の `BRAND_ICONS` にまとめてあります。別名（`brand-node`→`brand-nodejs` など。`BRAND_ALIASES`・`brandCanonical`）でも引けます。使うアプリは、起動時に `defineBrandIcons()` を 1 回呼ぶと、どれも名前で描けます（上の 1 の独自のアイコンになります）。新しい共通アイコンは `src/brandIcons.ts` に足します。
+**共通の独自アイコン**（`pinohub-logo`・`disnans-logo`・`fixplor-logo`・`kakiume-logo`・`offsave-logo`・`widfull-logo` などのアプリのロゴ（線画は 3pino/works の `apps.json` と同じ。CI の `check-app --brand-icons` で照らし合わせる）や、`brand-git` などの brand icons）は、`@3pino/ui-kit-web` の `BRAND_ICONS` にまとめてあります。別名（`brand-node`→`brand-nodejs` など。`BRAND_ALIASES`・`brandCanonical`）でも引けます。使うアプリは、起動時に `defineBrandIcons()` を 1 回呼ぶと、どれも名前で描けます（上の 1 の独自のアイコンになります）。新しい共通アイコンは `src/brandIcons.ts` に足します。追加する予定のフォルダのアイコンは [folder-icons.md](folder-icons.md) にあります。
 
 描画速度の観点から、可能な限りアイコン部品を直接用いてください。文字列指定は、実行時に決まるものに使います。
 
