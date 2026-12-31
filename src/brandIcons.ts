@@ -640,6 +640,46 @@ export const BRAND_ICONS: Readonly<Record<string, IconDef>> = {
     body: '<path d="M20 6h-7.9a2 2 0 01-1.69-.9L9.6 3.9A2 2 0 007.93 3H4a2 2 0 00-2 2v13a2 2 0 002 2h11"/><path d="m21 10-3 5h4l-3 5"/>',
     attrs: {},
   },
+  /** フォルダ: ターミナル（Lucide Studio） */
+  'folder-terminal': {
+    body: '<path d="m14 18 2-2-2-2"/><path d="M18 20h4"/><path d="M22 16V8a2 2 0 00-2-2h-7.9a2 2 0 01-1.69-.9L9.6 3.9A2 2 0 007.93 3H4a2 2 0 00-2 2v13a2 2 0 002 2h6.536"/>',
+    attrs: {},
+  },
+  /** フォルダ: プラグ（Lucide Studio） */
+  'folder-plug': {
+    body: '<path d="M17 12h4a1 1 0 011 1v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2a1 1 0 011-1v-2"/><path d="M19 20v-3"/><path d="M20 6h-7.9a2 2 0 01-1.69-.9L9.6 3.9A2 2 0 007.93 3H4a2 2 0 00-2 2v13a2 2 0 002 2h10.751"/><path d="M21 12v-2"/>',
+    attrs: {},
+  },
+  /** フォルダ: 文字（Lucide Studio） */
+  'folder-type': {
+    body: '<path d="M16 20h4"/><path d="M18 13v7"/><path d="M22 15v-2h-8v2"/><path d="M22 9V8a2 2 0 00-2-2h-7.9a2 2 0 01-1.69-.9L9.6 3.9A2 2 0 007.93 3H4a2 2 0 00-2 2v13a2 2 0 002 2h8"/>',
+    attrs: {},
+  },
+  /** フォルダ: 雲（Lucide Studio） */
+  'folder-cloud': {
+    body: '<path d="M17 20a3 3 0 112.83-4H20a2 2 0 010 4z"/><path d="M22 12.106V8a2 2 0 00-2-2h-7.9a2 2 0 01-1.69-.9L9.6 3.9A2 2 0 007.93 3H4a2 2 0 00-2 2v13a2 2 0 002 2h6.693"/>',
+    attrs: {},
+  },
+  /** フォルダ: 盾（Lucide Studio） */
+  'folder-shield': {
+    body: '<path d="M18.17 19.973a.5.5 0 01-.335-.005c-2.085-.72-3.835-1.97-3.835-4.47v-3.499a.5.5 0 01.5-.499c1 0 2.25-.6 3.12-1.36a.6.6 0 01.76-.001c.875.765 2.12 1.36 3.12 1.36a.5.5 0 01.5.5v3.5c0 2.499-1.75 3.749-3.83 4.474"/><path d="M21.943 7.525A2 2 0 0020 6h-7.9a2 2 0 01-1.69-.9L9.6 3.9A2 2 0 007.93 3H4a2 2 0 00-2 2v13a2 2 0 002 2l7.303-.01"/>',
+    attrs: {},
+  },
+  /** フォルダ: AI（Lucide Studio） */
+  'folder-ai': {
+    body: '<path d="M14 18h4"/><path d="M14 20v-4a2 2 0 014 0v4"/><path d="M22 10V8a2 2 0 00-2-2h-7.9a2 2 0 01-1.69-.9L9.6 3.9A2 2 0 007.93 3H4a2 2 0 00-2 2v13a2 2 0 002 2h6"/><path d="M22 14v6"/>',
+    attrs: {},
+  },
+  /** フォルダ: 下向きの矢印（Lucide Studio） */
+  'folder-arrow-down': {
+    body: '<path d="m14 16 4 4v-8"/><path d="m18 20 4-4"/><path d="M22 12V8a2 2 0 00-2-2h-7.9a2 2 0 01-1.69-.9L9.6 3.9A2 2 0 007.93 3H4a2 2 0 00-2 2v13a2 2 0 002 2h8.343"/>',
+    attrs: {},
+  },
+  /** フォルダ: 共有（Lucide Studio） */
+  'folder-share': {
+    body: '<path d="M13.536 6H12.1a2 2 0 01-1.69-.9L9.6 3.9A2 2 0 007.93 3H4a2 2 0 00-2 2v13a2 2 0 002 2h16a2 2 0 002-2v-6"/><path d="M17 3h5l-5 5"/><path d="M22 3v5"/>',
+    attrs: {},
+  },
   /** クリップボード同期 */
   'clipboard-sync': {
     body: '<path d="M10.297 22H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><path d="M12 10v4l1.535-1.605a5 5 0 018 1.5"/><path d="M12 14h4"/><path d="M16 4h2a2 2 0 012 2v1.519"/><path d="M18 18h4l-1.535 1.605a5 5 0 01-8-1.5"/><path d="M22 22v-4"/><rect x="8" y="2" width="8" height="4" rx="1"/>',

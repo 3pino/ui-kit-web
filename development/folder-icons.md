@@ -6,7 +6,8 @@
 
 ## 追加の手順
 
-- フォルダ版の取り出しには、Lucide Studio で GitHub にログインする必要があります。オーナーが取り出して、`shadcn add` の URL を送ります。名前は URL の `name=` です。
+- フォルダ版の取り出しには、Lucide Studio で GitHub にログインする必要があります。オーナーが `shadcn add` の URL（名前は `name=`）を送るか、オーナーが Orca のブラウザでログインしたタブからエージェントが取り出します。
+- 取り出しには 1 日あたりの回数制限があります。2026-12-31 は、10 個取り出した後に `Pattern rate limit exceeded. Come back tomorrow.` になりました。制限は回避せず、翌日に続けます。
 - 公式ツールで作った形なので、直しません。
 - 追加先は `src/brandIcons.ts`（共通の独自アイコン）です。
 - コマンドは実行しません。URL を開くと、線データが JSON で返ります。
@@ -23,7 +24,7 @@
 | 文字 | `letter-a` から `letter-z` まで（26 個） |
 | 数字 | `number-0` から `number-9` まで（10 個） |
 
-追加済み: `folder-arrow-up` `folder-text` `folder-database` `folder-play` `folder-package` `folder-braces` `folder-zap`
+追加済み: `folder-arrow-up` `folder-text` `folder-database` `folder-play` `folder-package` `folder-braces` `folder-zap` `folder-terminal` `folder-plug` `folder-type` `folder-cloud` `folder-shield` `folder-ai` `folder-arrow-down` `folder-share`
 
 ## Material Icon Theme のフォルダとの対応
 
@@ -40,6 +41,14 @@
 | `json` | `folder-braces` |
 | `skills` | `folder-zap` |
 | `upload` | `folder-arrow-up` |
+| `console` | `folder-terminal` |
+| `plugin` | `folder-plug` |
+| `font` | `folder-type` |
+| `server` `serverless` | `folder-cloud` |
+| `guard` `policy` | `folder-shield` |
+| `robot` `prompts` | `folder-ai` |
+| `download` | `folder-arrow-down` |
+| `shared` | `folder-share` |
 
 ### 公式の Lucide を使う
 
@@ -68,14 +77,6 @@
 
 | Material | アイコン |
 |---|---|
-| `console` | `folder-terminal` |
-| `plugin` | `folder-plug` |
-| `font` | `folder-type` |
-| `server` `serverless` | `folder-cloud` |
-| `guard` `policy` | `folder-shield` |
-| `robot` `prompts` | `folder-ai` |
-| `download` | `folder-arrow-down` |
-| `shared` | `folder-share` |
 | `link` | `folder-link` |
 | `home` | `folder-house` |
 | `mobile` | `folder-smartphone` |
