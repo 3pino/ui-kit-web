@@ -241,6 +241,20 @@ describe('SortableList（編集モード）', () => {
     expect(deleting()).toBe(true);
   });
 
+  it('a touch on the handle drags at once, and holding it does not enter the editing mode', () => {
+    const onmove = vi.fn();
+    render(onmove, { onremove: vi.fn(), removable: () => true });
+    const handle = bodyOf('a').querySelector('.row-handle')!;
+    pointerAt(handle, 'pointerdown', 'touch', 10, 100);
+    vi.advanceTimersByTime(LONG_PRESS_MS);
+    flushSync();
+    expect(deleting()).toBe(false);
+    // jsdom gives every row the position 0: below them all is the end of the list
+    pointerAt(bodyOf('a'), 'pointermove', 'touch', 10, 140);
+    pointerAt(bodyOf('a'), 'pointerup', 'touch', 10, 140);
+    expect(onmove).toHaveBeenCalledWith('a', 2);
+  });
+
   it('マウスでも、押し続けると編集モードに入る', () => {
     render(vi.fn(), { onremove: vi.fn(), removable: () => true });
     hold('mouse');

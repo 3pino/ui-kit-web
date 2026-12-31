@@ -18,6 +18,7 @@
   // 行の大部分（ボタン・入力欄・トグルの上を除く）が当たり判定:
   // - マウス・ペン: 縦に動かすと並べ替え。
   // - タッチ: 押したまま動かすと並べ替え。長押し（LONG_PRESS_MS）の前の縦の動きはページのスクロール。
+  // - つまみ（行の中の data-sortable-handle の要素。使う側で touch-action: none を付ける）からは、タッチでも長押し無しですぐ並べ替える。
   // - 長押しは 1 種類。押したまま LONG_PRESS_MS 経つと「編集モード」に入る（振動で伝える）。
   //   その行を持ち上げて選択し、離したあとも選択は残る。編集モードでは、並べ替えも削除もすぐできる（待ち時間なし）。
   //   操作部品（トグル・入力欄）は × に替わる（削除できる項目だけ）。リストの外をタップするか Escape で終わる。
@@ -212,6 +213,7 @@
     if (e.button !== 0 || !listEl) return;
     const body = e.currentTarget as HTMLElement;
     if (inControl(e.target, body)) return;
+    const handle = e.target instanceof Element && e.target.closest('[data-sortable-handle]') !== null;
     const g: Gesture = {
       id: getId(item),
       index: i,
@@ -221,14 +223,15 @@
       sy: e.clientY,
       dx: 0,
       dy: 0,
-      // 編集モードの中では、長押しを待たずに並べ替えられる
-      held: deleting,
+      // 編集モードの中とつまみからは、長押しを待たずに並べ替えられる
+      held: deleting || handle,
       mode: null,
       holdTimer: null,
       body,
     };
     gesture = g;
-    if (!deleting) g.holdTimer = setTimeout(() => enterEdit(g), LONG_PRESS_MS);
+    // つまみを押したままでは、編集モードにしない
+    if (!deleting && !handle) g.holdTimer = setTimeout(() => enterEdit(g), LONG_PRESS_MS);
   }
 
   function onRowMove(e: PointerEvent) {
