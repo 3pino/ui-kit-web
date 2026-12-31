@@ -17,7 +17,7 @@ export const BRAND_ICONS: Readonly<Record<string, IconDef>> = {
   },
   /** kakiume のロゴ */
   'kakiume-logo': {
-    body: '<path d="M3 5v14"/><path d="M10 5L3 12l7 7"/><path d="M14 5h6a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-6"/>',
+    body: '<path d="M3 5v14"/><path d="M10 5L3 12l7 7"/><path d="M14 5h5a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/>',
     attrs: {},
   },
   /** kakiume のロゴ（ひらがな） */
