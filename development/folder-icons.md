@@ -23,11 +23,73 @@
 | 文字 | `letter-a` から `letter-z` まで（26 個） |
 | 数字 | `number-0` から `number-9` まで（10 個） |
 
-受け取り済み（未追加）:
+追加済み: `folder-arrow-up` `folder-text` `folder-database` `folder-play` `folder-package` `folder-braces` `folder-zap`
 
-```
-https://studio.lucide.dev/api/shadcn?value=2.18u0v-8l-4_4M2o10.343V8B0-2-2h-7.9B1-1.69-.9L9.6_3.9AF7.93_3H4B0-o2v13B0o2h10m2o16-4-4&name=folder-arrow-up
-```
+## Material Icon Theme のフォルダとの対応
+
+取り込むアイコンは、Material Icon Theme に同じ種類のフォルダがあるかで選びます。左の列は Material Icon Theme のアイコン名（`folder-` を除いたもの）です。
+
+### 追加済み
+
+| Material | アイコン |
+|---|---|
+| `docs` `instructions` | `folder-text` |
+| `database` `migrations` `seeders` | `folder-database` |
+| `packages` `lib` | `folder-package` |
+| `ci` `gh-workflows` | `folder-play` |
+| `json` | `folder-braces` |
+| `skills` | `folder-zap` |
+| `upload` | `folder-arrow-up` |
+
+### 公式の Lucide を使う
+
+| Material | アイコン |
+|---|---|
+| `src` | `folder-code` |
+| `test` | `folder-check` |
+| `dist` `export` | `folder-output` |
+| `input` `import` | `folder-input` |
+| `config` | `folder-cog` |
+| `git` | `folder-git` |
+| `keys` | `folder-key` |
+| `secure` `private` | `folder-lock` |
+| `temp` | `folder-clock` |
+| `update` | `folder-sync` |
+| `archive` | `folder-archive` |
+| `tasks` | `folder-kanban` |
+| `bibliography` | `folder-bookmark` |
+| `container` | `folder-box` |
+| `admin` | `folder-user` |
+| `client` | `folder-users` |
+| `mock` | `folder-pen` |
+| `review` | `folder-search` |
+
+### これから取り込む
+
+| Material | アイコン |
+|---|---|
+| `console` | `folder-terminal` |
+| `plugin` | `folder-plug` |
+| `font` | `folder-type` |
+| `server` `serverless` | `folder-cloud` |
+| `guard` `policy` | `folder-shield` |
+| `robot` `prompts` | `folder-ai` |
+| `download` | `folder-arrow-down` |
+| `shared` | `folder-share` |
+| `link` | `folder-link` |
+| `home` | `folder-house` |
+| `mobile` | `folder-smartphone` |
+| `video` | `folder-video-camera` |
+| `audio` | `folder-audio` |
+| `functions` | `folder-function` |
+| `coverage` | `folder-percent` |
+| `mappings` | `folder-arrows-left-right` |
+| `routes` | `folder-map-pin` |
+| `snippet` | `folder-scissors` |
+| `backup` | `folder-backup` |
+| `license` | `folder-badge` |
+| `error` | `folder-alert` |
+| `deprecated` | `folder-ban` |
 
 ## 公式の Lucide に同じ名前があるもの（17 個。URL は要りません）
 
