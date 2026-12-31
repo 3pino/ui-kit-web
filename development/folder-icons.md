@@ -8,6 +8,7 @@
 
 - フォルダ版の取り出しには、Lucide Studio で GitHub にログインする必要があります。オーナーが `shadcn add` の URL（名前は `name=`）を送るか、オーナーが Orca のブラウザでログインしたタブからエージェントが取り出します。
 - 取り出しには 1 日あたりの回数制限があります。2026-12-31 は、10 個取り出した後に `Pattern rate limit exceeded. Come back tomorrow.` になりました。制限は回避せず、翌日に続けます。
+- ログインしたタブでは、「More」の `folder-<印の名前>` を押すと、編集画面のエディタにフォルダ版の SVG が出ます。ブラウザの「戻る」で一覧に戻ります。
 - 公式ツールで作った形なので、直しません。
 - 追加先は `src/brandIcons.ts`（共通の独自アイコン）です。
 - コマンドは実行しません。URL を開くと、線データが JSON で返ります。
@@ -28,7 +29,9 @@
 
 ## Material Icon Theme のフォルダとの対応
 
-取り込むアイコンは、Material Icon Theme に同じ種類のフォルダがあるかで選びます。左の列は Material Icon Theme のアイコン名（`folder-` を除いたもの）です。
+取り込むアイコンは、Material Icon Theme に同じ種類のフォルダがあるかで選びます。左の列は Material Icon Theme のアイコン名（`folder-` を除いたもの）です。それぞれに当てるフォルダ名は、Material Icon Theme の [folderIcons.ts](https://github.com/material-extensions/vscode-material-icon-theme/blob/main/src/core/icons/folderIcons.ts) の `folderNames` にあります。
+
+`Desktop`・`Downloads`（`download`）・`Documents`・`Pictures`・`Music`・`Videos`・`Movies`・`Library`・`Public` などのユーザーのフォルダは、慣例として `folder-` 系を使いません。Fixplor の今のアイコンのままにします。Material の `docs`・`lib`・`audio`・`video`・`download` は、これらの名前を除いて当てます。
 
 ### 追加済み
 
