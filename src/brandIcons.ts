@@ -157,7 +157,7 @@ export const BRAND_ICONS: Readonly<Record<string, IconDef>> = {
   },
   /** pnpm */
   'brand-pnpm': {
-    body: '<rect width="4" height="4" x="2" y="2" rx="1"/><rect width="4" height="4" x="10" y="2" rx="1"/><rect width="4" height="4" x="18" y="2" rx="1"/><rect width="4" height="4" x="10" y="10" rx="1"/><rect width="4" height="4" x="18" y="10" rx="1"/><rect width="4" height="4" x="2" y="18" rx="1"/><rect width="4" height="4" x="10" y="18" rx="1"/><rect width="4" height="4" x="18" y="18" rx="1"/>',
+    body: '<path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h4V9H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M9 3v18"/><path d="M15 3v18"/><path d="M9 9h12"/><path d="M9 15h12"/>',
     attrs: {},
   },
   /** Vite */
