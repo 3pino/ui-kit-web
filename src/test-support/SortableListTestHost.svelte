@@ -28,7 +28,7 @@
 
 <SortableList {items} getId={(x) => x.id} getLabel={(x) => x.name} {onmove} {onremove} {removable}>
   {#snippet row(x, s)}
-    <span class="row-text">{x.name}</span><input class="row-input" />
+    <span class="row-handle" data-sortable-handle></span><span class="row-text">{x.name}</span><input class="row-input" />
     {#if s.deleting && s.canRemove}
       <button type="button" class="row-x" onclick={s.remove}>×</button>
     {/if}
