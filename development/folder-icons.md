@@ -31,6 +31,8 @@
 
 取り込むアイコンは、Material Icon Theme に同じ種類のフォルダがあるかで選びます。左の列は Material Icon Theme のアイコン名（`folder-` を除いたもの）です。それぞれに当てるフォルダ名は、Material Icon Theme の [folderIcons.ts](https://github.com/material-extensions/vscode-material-icon-theme/blob/main/src/core/icons/folderIcons.ts) の `folderNames` にあります。
 
+`Desktop`・`Downloads`（`download`）・`Documents`・`Pictures`・`Music`・`Videos`・`Movies`・`Library`・`Public` などのユーザーのフォルダは、慣例として `folder-` 系を使いません。Fixplor の今のアイコンのままにします。Material の `docs`・`lib`・`audio`・`video`・`download` は、これらの名前を除いて当てます。
+
 ### 追加済み
 
 | Material | アイコン |
