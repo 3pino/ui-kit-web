@@ -342,11 +342,25 @@ export const BRAND_ICONS: Readonly<Record<string, IconDef>> = {
   },
 };
 
-/** 別名 → 本来の名前（略した呼び名。どちらの名前でも、同じアイコンを引ける） */
+/** 別名 → 本来の名前（略した呼び名や、別の呼び方。どちらの名前でも、同じアイコンを引ける） */
 export const BRAND_ALIASES: Readonly<Record<string, string>> = {
   'brand-node': 'brand-nodejs',
   'brand-js': 'brand-javascript',
   'brand-ts': 'brand-typescript',
+  'brand-py': 'brand-python',
+  'brand-rs': 'brand-rust',
+  'brand-md': 'brand-markdown',
+  'brand-kt': 'brand-kotlin',
+  'brand-golang': 'brand-go',
+  'brand-cplusplus': 'brand-cpp',
+  'brand-tailwindcss': 'brand-tailwind',
+  'brand-pwsh': 'brand-powershell',
+  'brand-scss': 'brand-sass',
+  'brand-yml': 'brand-yaml',
+  'brand-visual-studio-code': 'brand-vscode',
+  'brand-tux': 'brand-linux',
+  'brand-nixos': 'brand-nix',
+  'brand-webassembly': 'brand-wasm',
 };
 
 /** 別名なら本来の名前に直す（本来の名前・知らない名前は、そのまま） */
