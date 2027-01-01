@@ -128,8 +128,9 @@ function control(doc: Document): void {
   // 最後に見たポインターの位置。WebKit は、スクロールの後に、動いていないポインターの pointermove を出す
   let at = '';
   const where = (e: PointerEvent): string => `${e.clientX},${e.clientY}`;
-  // 直前の操作が、キーボードでの移動
+  // 直前の操作が、キーボードでの移動。矢印や Home・End なら arrow も
   let keyboard = false;
+  let arrow = false;
   let count = 0;
   // ポインターが中にある間だけ外した `title`（付いたままだと、標準のツールチップも出る）
   const held = new Map<Element, string>();
@@ -341,7 +342,8 @@ function control(doc: Document): void {
     cool();
   });
   on('keydown', (e) => {
-    keyboard = e.key === 'Tab' || e.key.startsWith('Arrow') || e.key === 'Home' || e.key === 'End';
+    arrow = e.key.startsWith('Arrow') || e.key === 'Home' || e.key === 'End';
+    keyboard = arrow || e.key === 'Tab';
     if (e.key !== 'Escape') return;
     close();
     cool();
@@ -350,7 +352,8 @@ function control(doc: Document): void {
     if (!keyboard) return;
     const next = anchorOf(e.target);
     leave();
-    if (!next) return;
+    // 表の中を矢印で移るたびに開くと、次に移る行が隠れる
+    if (!next || (arrow && next.closest('[role="grid"], [role="treegrid"]'))) return;
     anchor = next;
     byFocus = true;
     // focus() を effect の中で呼ぶ画面があるので、中身はその外で作る
@@ -358,6 +361,12 @@ function control(doc: Document): void {
   });
   on('focusout', () => {
     if (byFocus) leave();
+  });
+  // 文字を入力し始めた欄には、掛けたままにしない。チェックボックスなどの input には inputType が無い
+  on('input', (e) => {
+    if (!(e as InputEvent).inputType || !anchor?.contains(e.target as Node)) return;
+    close();
+    cool();
   });
   on('scroll', (e) => {
     scrolled = true;

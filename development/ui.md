@@ -283,8 +283,8 @@ Svelte でない側は `setTooltip(el, content, options)` を使い、返り値�
 | --- | --- |
 | 中身 | 文字（改行はそのまま）、snippet。`setTooltip` では、ノードや、開くたびに呼ぶ関数（`{ node, destroy }` を返せる）も。空の値は出さない。中のボタンやリンクは押せない |
 | 引数 | `placement`（既定は `'top'`。入らなければ反対側）、`truncatedOnly`（省略されているときだけ）、`onopen` / `onclose` |
-| 開く | マウスやペンを載せて 0.4 秒後（`TOOLTIP_DELAY_MS`）。閉じた直後の次の要素と、キーボードで移ったときはすぐ。タッチでは開かない |
-| 閉じる | 離れる、押す、Esc、スクロール、ウィンドウの切り替え、`hideTooltip()` |
+| 開く | マウスやペンを載せて 0.4 秒後（`TOOLTIP_DELAY_MS`）。閉じた直後の次の要素と、キーボードで移ったときはすぐ。タッチでは開かない。`role="grid"` の中を矢印キーで移ったときも開かない |
+| 閉じる | 離れる、押す、文字を入力する、Esc、スクロール、ウィンドウの切り替え、`hideTooltip()` |
 | 読み上げ | 文字は、名前の無いボタンなどでは `aria-label`、ほかは名前と違うときだけ `aria-description`。文字以外は、開いている間の `aria-describedby` |
 | 属性 | `data-tooltip="…"`（`data-tooltip-pos="bottom"`・`data-tooltip-truncated`）でも付けられる。プラグインやライブラリが付けた `title` も、同じ見た目で出る |
 | テーマ | `--tooltip-bg`・`--tooltip-text`・`--tooltip-border`・`--tooltip-radius`・`--tooltip-max-width`、または `.tooltip` の上書き |
