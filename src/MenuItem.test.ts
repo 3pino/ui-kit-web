@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
 import MenuItem from './MenuItem.svelte';
 
-// 押せない項目の理由は、項目名の下に常に出す（title だけに頼らない。Android でも見える）
+// 押せない項目の理由は、項目名の下に常に出す（ツールチップだけに頼らない。Android でも見える）
 let instance: ReturnType<typeof mount> | undefined;
 let target: HTMLElement | undefined;
 afterEach(async () => {
@@ -23,7 +23,7 @@ function renderItem(props: { disabled?: boolean; reason?: string; onclick?: () =
 }
 
 describe('MenuItem（押せない項目の理由）', () => {
-  it('押せない項目は、理由を項目名の下に常に出す（title だけに頼らない）', () => {
+  it('押せない項目は、理由を項目名の下に常に出す', () => {
     const btn = renderItem({ disabled: true, reason: '添付のフォルダは動かせません' });
     expect(btn.disabled).toBe(true);
     const reason = btn.querySelector('.menu-item-reason');

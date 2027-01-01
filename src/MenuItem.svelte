@@ -38,7 +38,6 @@
   aria-checked={checked}
   {disabled}
   aria-disabled={disabled || undefined}
-  title={disabled ? reason : undefined}
   {onclick}
 >
   {#if icon}<Icon {icon} size={iconSize} />{/if}{#if disabled && reason}

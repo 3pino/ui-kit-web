@@ -68,7 +68,7 @@ describe('IconButton', () => {
 });
 
 describe('MenuItem', () => {
-  it('role・danger・無効と理由（title・aria-disabled）', () => {
+  it('role・danger・無効と理由（aria-disabled）', () => {
     const children = html('<span>コピー</span>');
     const a = first(MenuItem, { children, icon: 'x', danger: true });
     expect(a.getAttribute('role')).toBe('menuitem');
@@ -77,7 +77,6 @@ describe('MenuItem', () => {
     const b = first(MenuItem, { children, disabled: true, reason: '権限がありません' }) as HTMLButtonElement;
     expect(b.disabled).toBe(true);
     expect(b.getAttribute('aria-disabled')).toBe('true');
-    expect(b.title).toBe('権限がありません');
     expect(b.querySelector('.menu-item-label > .menu-item-reason')?.textContent).toBe('権限がありません');
     // 有効のときは理由を出さない
     const c = first(MenuItem, { children, reason: '理由' });

@@ -1,6 +1,6 @@
 # UI 部品
 
-最終更新: v0.8.6
+最終更新: v0.8.9
 
 [3pino Works](https://github.com/3pino/works) のアプリと、共通の部品（app-kit-web・viewer-kit-web・explorer-kit）が使う、Svelte 5 の UI 部品です。
 
@@ -15,6 +15,7 @@ Svelte でない側が DOM の要素を必要とするときは、使う側が S
 
 - [アイコン](#アイコン)
 - [部品](#部品): [Icon](#icon) · [Button](#button) · [IconButton](#iconbutton) · [Toggle](#toggle) · [TextInput](#textinput) · [SegmentedButton](#segmentedbutton) · [NavBar](#navbar) · [Divider](#divider) · [SettingRow](#settingrow) · [Section](#section) · [StatusLine](#statusline) · [Loader](#loader) · [Slider](#slider) · [Menu / MenuItem](#menu--menuitem) · [Modal](#modal) · [PanelBar](#panelbar) · [Page](#page) · [SuggestList](#suggestlist) · [Select](#select)
+- [ツールチップ](#ツールチップ)
 - [SortableList](#sortablelist)
 - [スライド遷移](#スライド遷移)
 - [部品の外から決めること](#部品の外から決めること)
@@ -188,7 +189,7 @@ fillIcon(existingSvg, 'dice-5');                                                
 | | |
 | --- | --- |
 | Svelte | `<Menu label role class onclose area>` と `<MenuItem icon iconSize danger disabled reason checked class onclick>` |
-| 状態 | `disabled` のとき、`reason` は項目名の下に小さく常に出る（ホバーのない画面でも読める）。`title` にも入る。`checked`（`true` / `false`）を渡すと、値を 1 つ選ぶ項目（`role="menuitemradio"` と `aria-checked`）。今の値の印は children に書く |
+| 状態 | `disabled` のとき、`reason` は項目名の下に小さく常に出る（ホバーのない画面でも読める）。`checked`（`true` / `false`）を渡すと、値を 1 つ選ぶ項目（`role="menuitemradio"` と `aria-checked`）。今の値の印は children に書く |
 | 役割 | `role` の既定は `menu`。検索欄なども中に置くときは `group` にして、項目の入れ物を `role="menu"` にする |
 | 置き場所 | 位置は使う側が `class` で決める（親の既定の位置は `top: 100% + 6px` を想定）。すき間を変えるときは、CSS で `--menu-gap` を px で指定して `top: calc(100% + var(--menu-gap))` にする。上へ出すときも同じすき間になる。置いたときに一度測り、下にはみ出して上のほうが広ければ上へ出し、左右にはみ出すなら横へずらす。左端がナビゲーションバー（`.nav-bar-side`）に隠れないよう、`.shell` の中にあるときは表示領域の左を基準に収める（測り方は `menuPlacement.ts`）。出す側にも入りきらないときは高さを抑え、`.scroll`（細いスクロールバー）でスクロールする |
 | 範囲 | 画面全体ではなく特定の範囲（安全域の内側など）に収めるときは、`area={() => ({ top, right, bottom, left })}`（ビューポートの座標）を渡す。開いたまま基準の位置や画面の大きさが変わったら、`bind:this` した部品の `place()` で測り直す |
@@ -259,6 +260,46 @@ fillIcon(existingSvg, 'dice-5');                                                
 | キー | 上下・Home・End・Enter・Space・Tab（選ばずに閉じる）。`search` のときは検索欄が受け（上下・Enter・Tab）、検索の語が変わると先頭の候補を強調する。候補が無ければ「見つかりません」。変換中のキーは扱わない |
 
 ---
+
+### ツールチップ
+
+`title` 属性の代わりです。`.tooltip` / `-content` / `-text` / `-arrow`。
+
+```svelte
+<script lang="ts">
+  import { tooltip } from '@3pino/ui-kit-web/tooltip';
+</script>
+
+<IconButton icon={Copy} label="コピー" {@attach tooltip('コピー')} />
+<span class="name" {@attach tooltip(file.name, { truncatedOnly: true })}>{file.name}</span>
+
+{#snippet keys()}検索 <kbd class="kbd">Ctrl</kbd> <kbd class="kbd">F</kbd>{/snippet}
+<IconButton icon={Search} label="検索" {@attach tooltip(keys)} />
+```
+
+Svelte でない側は `setTooltip(el, content, options)` を使い、返り値の関数で外します。`data-tooltip` や `title` を使うページは、起動時に `installTooltips()` を呼びます。
+
+| | |
+| --- | --- |
+| 中身 | 文字（改行はそのまま）、snippet。`setTooltip` では、ノードや、開くたびに呼ぶ関数（`{ node, destroy }` を返せる）も。空の値は出さない。中のボタンやリンクは押せない |
+| 引数 | `placement`（既定は `'top'`。入らなければ反対側）、`truncatedOnly`（省略されているときだけ）、`onopen` / `onclose` |
+| 開く | マウスやペンを載せて 0.4 秒後（`TOOLTIP_DELAY_MS`）。閉じた直後の次の要素と、キーボードで移ったときはすぐ。タッチでは開かない |
+| 閉じる | 離れる、押す、Esc、スクロール、ウィンドウの切り替え、`hideTooltip()` |
+| 読み上げ | 文字は、名前の無いボタンなどでは `aria-label`、ほかは名前と違うときだけ `aria-description`。文字以外は、開いている間の `aria-describedby` |
+| 属性 | `data-tooltip="…"`（`data-tooltip-pos="bottom"`・`data-tooltip-truncated`）でも付けられる。プラグインやライブラリが付けた `title` も、同じ見た目で出る |
+| テーマ | `--tooltip-bg`・`--tooltip-text`・`--tooltip-border`・`--tooltip-radius`・`--tooltip-max-width`、または `.tooltip` の上書き |
+
+`title` を足していないことは、各リポジトリの試験で確認します。
+
+```ts
+import { nativeTooltips } from '@3pino/ui-kit-web/testing/titleScan';
+
+it('title 属性を使わない', () => {
+  expect(nativeTooltips('src')).toEqual([]);
+});
+```
+
+要素でないオブジェクトへの `.title =` など、そう見えるだけの行は、第 2 引数に返る形のまま書きます。
 
 ### SortableList
 

@@ -22,6 +22,15 @@
       "default": "./src/brandIcons.ts"
     },
     "./sortable": "./src/sortable.ts",
+    "./tooltip": {
+      "types": "./src/tooltip.ts",
+      "svelte": "./src/tooltip.ts",
+      "default": "./src/tooltip.ts"
+    },
+    "./testing/*": {
+      "types": "./src/testing/*.ts",
+      "default": "./src/testing/*.ts"
+    },
     "./gesture": "./src/gesture.ts",
     "./haptics": "./src/haptics.ts",
     "./slide": "./src/slide.ts",
