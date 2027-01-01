@@ -117,6 +117,34 @@ describe('opening and closing', () => {
     expect(shown()).toBeNull();
   });
 
+  it('closes when text is typed into the field it is on', () => {
+    const field = add('<input data-tooltip="name">');
+    hover(field);
+    expect(text()).toBe('name');
+    field.dispatchEvent(new InputEvent('input', { inputType: 'insertText', bubbles: true }));
+    expect(shown()).toBeNull();
+  });
+
+  it('stays when a checkbox it is on is switched', () => {
+    const box = add('<input type="checkbox" data-tooltip="on">');
+    hover(box);
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(text()).toBe('on');
+  });
+
+  it('does not open on an arrow move inside a grid, and does on Tab', () => {
+    const grid = add('<div role="grid"><button data-tooltip="a"></button><button data-tooltip="b"></button></div>');
+    const [a, b] = [...grid.querySelectorAll('button')];
+    key(document.body, 'Tab');
+    a.focus();
+    vi.advanceTimersByTime(0);
+    expect(text()).toBe('a');
+    key(a, 'ArrowRight');
+    b.focus();
+    vi.advanceTimersByTime(TOOLTIP_DELAY_MS);
+    expect(shown()).toBeNull();
+  });
+
   it('opens at once on a keyboard move, not on a focus after a press', () => {
     const b = add('<button data-tooltip="t"></button>');
     b.focus();
