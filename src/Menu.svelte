@@ -5,7 +5,7 @@
   // A popup menu. The look is the global .menu (components.css of @3pino/design-system); the caller places it with
   // `class`. With `onclose`, a transparent backdrop closes it on a click outside (a right click closes it and is then
   // sent on to the element under that point), and so does Escape, which stops here so that the screen underneath does
-  // not also act on it (clearing a selection, closing a panel). If it would run past the bottom of the screen and there
+  // not also act on it. If it would run past the bottom of the screen and there
   // is more room above, it opens above its anchor (the parent, with the default position top: 100% + 6px); if neither
   // side has room, its height is limited and it scrolls. A menu that sets --menu-gap in its CSS keeps that gap instead
   // of 6px (below through its own `top`, above here). `area` keeps it inside that rectangle instead of the whole screen;

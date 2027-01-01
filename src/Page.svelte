@@ -18,7 +18,7 @@
     /** Renders a back icon button on the left of the header when provided. */
     onback?: () => void;
     actions?: Snippet;
-    /** Set false for top-level tab pages without a header bar (keeps top safe-area inset). */
+    /** Set false for a page without a header bar (keeps top safe-area inset). */
     header?: boolean;
     /** Replaces the title text in the header while keeping `title` as the region's accessible name. */
     heading?: Snippet;
