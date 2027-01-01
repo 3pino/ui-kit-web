@@ -21,6 +21,16 @@ export {
 } from './icons.svelte';
 export { BRAND_ALIASES, BRAND_ICONS, brandCanonical, defineBrandIcons } from './brandIcons';
 export { setHaptics, vibrate, type Vibrate } from './haptics';
+export {
+  hideTooltip,
+  installTooltips,
+  setTooltip,
+  tooltip,
+  TOOLTIP_DELAY_MS,
+  type TooltipContent,
+  type TooltipOptions,
+  type TooltipView,
+} from './tooltip';
 export { setBackLayer, type BackLayer } from './overlay';
 export { SWIPE_LOCK_PX, swipeAxis, type SwipeAxis } from './gesture';
 export * from './sortable';
