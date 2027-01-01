@@ -2,8 +2,8 @@
   import Icon from './Icon.svelte';
   import type { IconRef } from './icons.svelte';
 
-  // 横に並んだ選択肢から1つを選ぶボタン（テーマの切り替えなど）。
-  // 見た目はグローバルの .segmented（@3pino/design-system の components.css）。プラグイン向けの ui.segmented は、本体がこの部品を載せて作る
+  // 横に並んだ選択肢から1つを選ぶボタン。
+  // 見た目はグローバルの .segmented（@3pino/design-system の components.css）。
   let {
     options,
     value = $bindable(),

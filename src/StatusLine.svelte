@@ -12,7 +12,6 @@
     children,
   }: {
     kind?: 'default' | 'muted' | 'ok' | 'accent' | 'warn' | 'error';
-    /** アイコン（Svelte の部品か、アイコンの名前） */
     icon?: Component<{ size?: number }> | string;
     /** 処理中の行。回るアイコン（Loader。icon より優先）を出し、行全体を少し待ってから出す */
     busy?: boolean;

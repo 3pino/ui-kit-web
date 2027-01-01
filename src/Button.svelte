@@ -6,7 +6,7 @@
   import type { IconRef } from './icons.svelte';
 
   // アイコンと文字の間には、空白の文字を入れない（.btn は flex で、間は gap。プラグインが textContent を読んでも、書いた文字そのものになる）
-  // 見た目はグローバルの .btn（@3pino/design-system の components.css）。ここは薄い包みにする。プラグイン向けの ui.button は、本体がこの部品を載せて作る。
+  // 見た目はグローバルの .btn（@3pino/design-system の components.css）。
   // icon を渡すと文字の左にアイコンを出す。中身（children）がなければアイコンだけのボタン（.btn-icon-only）で、label は必須。
   // busy のあいだは押せず、中身の上に Loader を重ねる（「保存中」のように文字を変えない）
   let {
@@ -22,7 +22,6 @@
   }: HTMLButtonAttributes & {
     /** ghost は枠も背景もなく、ホバーで背景に色を付ける */
     variant?: 'default' | 'primary' | 'danger' | 'ghost';
-    /** アイコン（名前か Svelte の部品） */
     icon?: IconRef;
     /** 読み上げ用の名前（aria-label） */
     label?: string;

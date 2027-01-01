@@ -1,16 +1,13 @@
 /**
  * 並べ替えの純粋関数（ドラッグ・上下キー・長押しの時間の判定。DOM は使わない）。
- * 並べ替えの部品は SortableList.svelte。テストは sortable.test.ts
+ * 並べ替えの部品は SortableList.svelte
  */
 import { swipeAxis } from './gesture';
 
 /** 行の中身（row）に渡す編集モードの状態。canRemove は、この行を削除できるか（必須の項目は false） */
 export type SortableRow = { deleting: boolean; canRemove: boolean; remove: () => void };
 
-/**
- * 長押しの時間（ms）。押したままこの時間が過ぎると「編集モード」に入る（並べ替えも削除もすぐできる）。
- * タッチでは、これより前の縦の動きはページのスクロール。長押しは 1 種類だけ（二段階にしない）
- */
+/** 長押しの時間（ms）。押したままこの時間が過ぎると「編集モード」に入る */
 export const LONG_PRESS_MS = 400;
 
 /**

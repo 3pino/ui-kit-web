@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// 部品ごとの DOM と動き（Svelte だけ。このパッケージは DOM の作り手を持たない）。
+// 部品ごとの DOM と動き。
 // 構造の決まり（タグ・クラス・属性）と、押す・キー・フォーカス・置き場所の動きを確かめる
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, flushSync, mount, unmount, type Component } from 'svelte';

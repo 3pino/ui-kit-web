@@ -27,19 +27,14 @@
   }: {
     name: string;
     description?: string;
-    /** Optional icon shown to the left of the label (icon name or Svelte component). */
     icon?: IconRef;
-    /** The state the row names is in progress (起動中・接続中): the loader takes the icon's place. */
+    /** The state the row names is in progress: the loader takes the icon's place. */
     busy?: boolean;
     class?: string;
     control?: Snippet;
-    /** Makes the whole row a clickable button and renders a trailing chevron-right. */
     onclick?: () => void;
-    /** Editing mode (entered on long press in a list). */
     deleting?: boolean;
-    /** Called when the editing-mode remove button is pressed; omit for non-removable items. */
     ondelete?: () => void;
-    /** Accessible label for the remove button. */
     deleteLabel?: string;
   } = $props();
 </script>

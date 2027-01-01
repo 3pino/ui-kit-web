@@ -13,8 +13,8 @@
   import type { HTMLSelectAttributes } from 'svelte/elements';
   import SelectMenu from './SelectMenu.svelte';
 
-  // A field to choose one value, used in place of <select>. On Android, pressing it opens a menu next to the field
-  // (the look of Fixplor's menu button); on other systems it stays the standard <select>.
+  // A field to choose one value, used in place of <select>. On Android, pressing it opens a menu next to the field;
+  // on other systems it stays the standard <select>.
   // The shown value is always the caller's `value` (not bindable): a change the caller rejects or fails to save
   // never stays on screen
   let {
@@ -33,7 +33,6 @@
     options: readonly SelectOption<V>[];
     /** The accessible name of the field and of its list */
     label: string;
-    /** 別の値を選んだとき */
     onchange?: (value: V) => void;
     disabled?: boolean;
     /** value に合う選択肢が無いときに、閉じた欄に出す文（Android のみ） */

@@ -4,7 +4,7 @@ import { flushSync, mount, unmount } from 'svelte';
 import NavBar, { type NavBarItem } from './NavBar.svelte';
 import { reactive } from './test-support/reactive.svelte';
 
-// 選んでいる項目は、どの項目でも同じ規則で 1 つだけ（共有フォルダも、チャット・設定と同じ）
+// 選んでいる項目は、どの項目でも同じ規則で 1 つだけ
 let instance: ReturnType<typeof mount> | undefined;
 let target: HTMLElement | undefined;
 afterEach(async () => {
