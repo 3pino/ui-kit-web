@@ -1,14 +1,14 @@
 # フォルダのアイコンの一覧
 
-最終更新: v0.8.6
+最終更新: v0.8.9
 
 オーナーが追加したいフォルダのアイコンの一覧です。[Lucide Studio](https://studio.lucide.dev/) で `folder` を開くと、「More」に、右下に重ねられる印が並びます。名前は `folder-<印の名前>` です。2026-12-31 に画面で確認した時点で、印は 136 個あります。
 
 ## 追加の手順
 
 - フォルダ版の取り出しには、Lucide Studio で GitHub にログインする必要があります。オーナーが `shadcn add` の URL（名前は `name=`）を送るか、オーナーが Orca のブラウザでログインしたタブからエージェントが取り出します。
-- 取り出しには 1 日あたりの回数制限があります。2026-12-31 は、10 個取り出した後に `Pattern rate limit exceeded. Come back tomorrow.` になりました。制限は回避せず、翌日に続けます。
-- ログインしたタブでは、「More」の `folder-<印の名前>` を押すと、編集画面のエディタにフォルダ版の SVG が出ます。ブラウザの「戻る」で一覧に戻ります。
+- 取り出しには 1 日あたりの回数制限があります。2026-12-31 は、10 個取り出した後に `Pattern rate limit exceeded. Come back tomorrow.` になりました。制限は回避せず、翌日に続けます。2027-01-01 は、13 個を取り出せました。
+- ログインしたタブでは、「More」の `folder-<印の名前>` を押すと、編集画面のエディタにフォルダ版の SVG が出ます。1 個ごとに `folder` を開き直してから押すと、前の形が残りません。
 - 公式ツールで作った形なので、直しません。
 - 追加先は `src/brandIcons.ts`（共通の独自アイコン）です。
 - コマンドは実行しません。URL を開くと、線データが JSON で返ります。
@@ -25,7 +25,7 @@
 | 文字 | `letter-a` から `letter-z` まで（26 個） |
 | 数字 | `number-0` から `number-9` まで（10 個） |
 
-追加済み: `folder-arrow-up` `folder-text` `folder-database` `folder-play` `folder-package` `folder-braces` `folder-zap` `folder-terminal` `folder-plug` `folder-type` `folder-cloud` `folder-shield` `folder-ai` `folder-arrow-down` `folder-share`
+追加済み: `folder-arrow-up` `folder-text` `folder-database` `folder-play` `folder-package` `folder-braces` `folder-zap` `folder-terminal` `folder-plug` `folder-type` `folder-cloud` `folder-shield` `folder-ai` `folder-arrow-down` `folder-share` `folder-link` `folder-house` `folder-smartphone` `folder-video-camera` `folder-audio` `folder-alert` `folder-badge` `folder-function` `folder-map-pin` `folder-percent` `folder-arrows-left-right` `folder-scissors` `folder-ban`
 
 ## Material Icon Theme のフォルダとの対応
 
@@ -52,6 +52,19 @@
 | `robot` `prompts` | `folder-ai` |
 | `download` | `folder-arrow-down` |
 | `shared` | `folder-share` |
+| `link` | `folder-link` |
+| `home` | `folder-house` |
+| `mobile` | `folder-smartphone` |
+| `video` | `folder-video-camera` |
+| `audio` | `folder-audio` |
+| `functions` | `folder-function` |
+| `coverage` | `folder-percent` |
+| `mappings` | `folder-arrows-left-right` |
+| `routes` | `folder-map-pin` |
+| `snippet` | `folder-scissors` |
+| `license` | `folder-badge` |
+| `error` | `folder-alert` |
+| `deprecated` | `folder-ban` |
 
 ### 公式の Lucide を使う
 
@@ -76,24 +89,13 @@
 | `mock` | `folder-pen` |
 | `review` | `folder-search` |
 
-### これから取り込む
+### 取り出せていない
 
 | Material | アイコン |
 |---|---|
-| `link` | `folder-link` |
-| `home` | `folder-house` |
-| `mobile` | `folder-smartphone` |
-| `video` | `folder-video-camera` |
-| `audio` | `folder-audio` |
-| `functions` | `folder-function` |
-| `coverage` | `folder-percent` |
-| `mappings` | `folder-arrows-left-right` |
-| `routes` | `folder-map-pin` |
-| `snippet` | `folder-scissors` |
 | `backup` | `folder-backup` |
-| `license` | `folder-badge` |
-| `error` | `folder-alert` |
-| `deprecated` | `folder-ban` |
+
+`backup` は、2027-01-01 に Studio が `Failed to create pattern`（400）を返しました。回数制限とは別の応答です。
 
 ## 公式の Lucide に同じ名前があるもの（17 個。URL は要りません）
 
@@ -107,3 +109,5 @@
 ## Studio にあって、一覧に入れていない印（15 個）
 
 `braces` `terminal` `git` `smartphone` `headphones` `audio` `volume` `music` `video-camera` `chart-pie` `quote` `house` `heart` `star` `sparkles`
+
+このうち `braces` `terminal` `smartphone` `audio` `video-camera` `house` は、Material Icon Theme の種類に合わせて追加しました。
