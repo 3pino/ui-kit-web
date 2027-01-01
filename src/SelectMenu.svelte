@@ -94,8 +94,8 @@
   }
 
   let frame = 0;
-  // Rotating the device or the keyboard coming up moves the field. Measured a frame later, after the app's own resize
-  // handling (the height it gives the page for the keyboard)
+  // Rotating the device or the keyboard coming up moves the field. Measured a frame later: a resize handler may still
+  // change the height of the page
   function reposition(): void {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(async () => {

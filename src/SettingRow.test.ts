@@ -30,7 +30,7 @@ function render(props: { description?: string; control?: boolean; icon?: typeof 
   return target.querySelector<HTMLElement>('.setting-row')!;
 }
 
-// Disnans's plugin ui.setting relies on this exact DOM shape; wrapping is handled by CSS.
+// This exact DOM shape is part of the component's interface; wrapping is handled by CSS.
 describe('SettingRow DOM contract', () => {
   it('places name and description inside info, followed by control', () => {
     const row = render({ description: '補足' });

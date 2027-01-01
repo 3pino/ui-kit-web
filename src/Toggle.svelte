@@ -8,7 +8,7 @@
     onchange,
   }: {
     checked?: boolean;
-    /** 読み上げ用の名前。見える名前は SettingRow などで横に出す */
+    /** 読み上げ用の名前。画面には出さない */
     label?: string;
     disabled?: boolean;
     class?: string;

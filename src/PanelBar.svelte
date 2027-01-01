@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte';
 
   // 全画面パネルの見出しの行（題名や場所・右の操作）。上の安全域は .top-bar（@3pino/design-system）が1か所で取る。
-  // 戻るボタンは持たない（戻る操作・ナビゲーションバー・パンくずで戻る）。左の余白は本文（space-7）にそろえる
+  // 戻るボタンは持たない（戻る操作は、この行の外で受ける）。左の余白は本文（space-7）にそろえる
   let {
     class: className = '',
     children,

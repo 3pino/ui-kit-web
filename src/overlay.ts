@@ -1,5 +1,5 @@
 // The app's "back" action (Android back button, Alt+Left) for overlays this package opens (the list of Select).
-// The app decides how back works, so it registers its layer stack once at startup.
+// How back works is decided outside this package: setBackLayer hands over the way to register an overlay.
 
 /** Registers `close` as the next thing back should do. Returns the remover. */
 export type BackLayer = (close: () => void) => () => void;
@@ -13,7 +13,7 @@ export function setBackLayer(fn: BackLayer | null): BackLayer | null {
   return previous;
 }
 
-/** Used by the components while they are open. Without a registered layer, back is left to the app */
+/** Used by the components while they are open. Without a registered layer, back does not close them */
 export function openBackLayer(close: () => void): () => void {
   return backLayer?.(close) ?? (() => {});
 }
