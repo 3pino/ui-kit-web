@@ -15,7 +15,6 @@
     onclick,
     children,
   }: {
-    /** アイコン（名前か Svelte の部品） */
     icon?: IconRef;
     iconSize?: number;
     danger?: boolean;

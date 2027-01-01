@@ -17,8 +17,8 @@
   import Icon from './Icon.svelte';
   import { navIndicator } from './navIndicator';
 
-  // タブのバー（アイコン + ラベル、選択中は強調、右上にバッジ）。本体の下のナビゲーションに使う。選択の背景は、押した項目まで滑る（navIndicator.ts）。
-  // 見た目はグローバルの .nav-bar（@3pino/design-system の components.css）。プラグイン向けの ui.navbar は、本体がこの部品を載せて作る
+  // タブのバー（アイコン + ラベル、選択中は強調、右上にバッジ）。選択の背景は、押した項目まで滑る（navIndicator.ts）。
+  // 見た目はグローバルの .nav-bar（@3pino/design-system の components.css）。
 
   let {
     items,

@@ -14,7 +14,7 @@
   } from './sortable';
   import { vibrate } from './haptics';
 
-  // 並べ替えのリスト（設定の「＋メニュー」「ナビゲーションバー」で使う）。
+  // 並べ替えのリスト。
   // 行の大部分（ボタン・入力欄・トグルの上を除く）が当たり判定:
   // - マウス・ペン: 縦に動かすと並べ替え。
   // - タッチ: 押したまま動かすと並べ替え。長押し（LONG_PRESS_MS）の前の縦の動きはページのスクロール。
@@ -141,7 +141,6 @@
 
   /** 行の移動（transform）。動かしている行はポインターに合わせ、他の行は空きの分だけずらす */
   function rowTransform(i: number): string | undefined {
-    // 長押しで持ち上げた行は、動かす前から少し大きくする（動かしているときは指に合わせて動かす。他の行の位置は変えない）
     if (drag && i === drag.from) return `translateY(${drag.y - drag.startY}px) scale(${LIFT_SCALE})`;
     if (lifted !== null && lifted === getId(items[i])) return `scale(${LIFT_SCALE})`;
     if (!drag || !targets) return undefined;
@@ -320,7 +319,6 @@
     void tick().then(() => focusRow(nextId));
   }
 
-  /** 行（並べ替えの行の body）にフォーカスを移す */
   function focusRow(id: string) {
     const moved = listEl?.querySelectorAll<HTMLElement>(':scope > [data-sortable-id]');
     const row = moved ? [...moved].find((el) => el.dataset.sortableId === id) : undefined;

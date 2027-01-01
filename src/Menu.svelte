@@ -66,8 +66,7 @@
     maxHeight = p.maxHeight;
   }
 
-  // Measured once, when the menu appears (see menuPlacement.ts). Horizontally the usable range is the content of the
-  // shell, not the screen (without the side navigation bar of wide screens)
+  // Measured once, when the menu appears
   $effect(() => {
     if (el) untrack(measure);
   });

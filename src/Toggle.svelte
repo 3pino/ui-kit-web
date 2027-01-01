@@ -1,5 +1,5 @@
 <script lang="ts">
-  // 見た目はグローバルの .toggle（@3pino/design-system の components.css）。プラグイン向けの ui.toggle は、本体がこの部品を載せて作る
+  // 見た目はグローバルの .toggle（@3pino/design-system の components.css）。
   let {
     checked = $bindable(false),
     label,

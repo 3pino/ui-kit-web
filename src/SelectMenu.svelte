@@ -109,7 +109,7 @@
     });
   }
 
-  // A list that grows or shrinks while open (audio devices that come and go) is placed again
+  // A list that grows or shrinks while open is placed again
   let count = -1;
   $effect(() => {
     const n = options.filter((o) => !o.disabled).length;

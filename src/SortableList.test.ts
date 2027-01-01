@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // 並べ替えの部品の DOM のテスト（キーボード・ポインターの取り消し・並びの変化・文脈メニュー）。
-// ポインターの座標は jsdom では本物の描画の位置を持たないため、判定は lib/sortable.test.ts の純関数で確かめ、ここでは配線を見る。
+// ポインターの座標は jsdom では本物の描画の位置を持たないため、判定は sortable.test.ts の純関数で確かめ、ここでは配線を見る。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import Host from './test-support/SortableListTestHost.svelte';
@@ -356,7 +356,7 @@ describe('SortableList（編集モード）', () => {
     const onmove = vi.fn();
     render(onmove, { onremove: vi.fn(), removable: () => true });
     hold('touch', 'b');
-    // jsdom は描画の位置を持たないため、下へ動かす（並びの判定は既存のテストと同じ）
+    // jsdom は描画の位置を持たないため、下へ動かす
     const a = bodyOf('a');
     pointerAt(a, 'pointerdown', 'touch', 10, 100);
     pointerAt(a, 'pointermove', 'touch', 10, 130);
