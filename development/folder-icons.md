@@ -25,7 +25,7 @@
 | 文字 | `letter-a` から `letter-z` まで（26 個） |
 | 数字 | `number-0` から `number-9` まで（10 個） |
 
-追加済み: `folder-arrow-up` `folder-text` `folder-database` `folder-play` `folder-package` `folder-braces` `folder-zap` `folder-terminal` `folder-plug` `folder-type` `folder-cloud` `folder-shield` `folder-ai` `folder-arrow-down` `folder-share` `folder-link` `folder-house` `folder-smartphone` `folder-video-camera` `folder-audio` `folder-alert` `folder-badge` `folder-function` `folder-map-pin` `folder-percent` `folder-arrows-left-right` `folder-scissors` `folder-ban`
+追加済み: `folder-arrow-up` `folder-text` `folder-database` `folder-play` `folder-package` `folder-braces` `folder-zap` `folder-terminal` `folder-plug` `folder-type` `folder-cloud` `folder-shield` `folder-ai` `folder-arrow-down` `folder-share` `folder-link` `folder-house` `folder-smartphone` `folder-video-camera` `folder-audio` `folder-alert` `folder-badge` `folder-function` `folder-map-pin` `folder-percent` `folder-arrows-left-right` `folder-scissors` `folder-ban` `folder-mouse-pointer` `folder-sliders`
 
 ## Material Icon Theme のフォルダとの対応
 
@@ -66,6 +66,26 @@
 | `error` | `folder-alert` |
 | `deprecated` | `folder-ban` |
 | `images` | `folder-image` |
+| `ui` `layout` | `folder-mouse-pointer` |
+| `utils` `helper` | `folder-sliders` |
+| `debug` | `folder-bug` |
+| `api` | `folder-api` |
+| `event` | `folder-event` |
+| `messages` | `folder-messages` |
+| `app` `core` `components` | `folder-app` |
+
+### 上のアイコンを兼用する
+
+| Material | アイコン |
+|---|---|
+| `resource` `log` | `folder-text` |
+| `class` | `folder-database` |
+| `development` | `folder-code` |
+| `scripts` | `folder-terminal` |
+| `generator` | `folder-sync` |
+| `public` | `folder-cloud` |
+| `i18n` | `folder-type` |
+| `views` | `folder-image` |
 
 ### 公式の Lucide を使う
 
@@ -101,6 +121,8 @@
 ## 自分で描いたもの
 
 `folder-image` は、Lucide と Studio に画像の印が無いので、Lucide の `folder` と `image` の形から描きました（オーナーが選んだ案）。別名は `folder-images` です。
+
+`folder-bug`・`folder-api`・`folder-event`・`folder-messages`・`folder-app` も、Studio に印が無いので描きました。印の形は Material Icon Theme の同じ種類に合わせています。フォルダの外形は Studio のものと同じで、右下の印との間を空けます。
 
 ## 公式の Lucide に同じ名前があるもの（17 個。URL は要りません）
 
