@@ -1,6 +1,6 @@
 # フォルダのアイコンの一覧
 
-最終更新: v0.8.9
+最終更新: v0.8.11
 
 オーナーが追加したいフォルダのアイコンの一覧です。[Lucide Studio](https://studio.lucide.dev/) で `folder` を開くと、「More」に、右下に重ねられる印が並びます。名前は `folder-<印の名前>` です。2026-12-31 に画面で確認した時点で、印は 136 個あります。
 
@@ -31,7 +31,7 @@
 
 取り込むアイコンは、Material Icon Theme に同じ種類のフォルダがあるかで選びます。左の列は Material Icon Theme のアイコン名（`folder-` を除いたもの）です。それぞれに当てるフォルダ名は、Material Icon Theme の [folderIcons.ts](https://github.com/material-extensions/vscode-material-icon-theme/blob/main/src/core/icons/folderIcons.ts) の `folderNames` にあります。
 
-`Desktop`・`Downloads`（`download`）・`Documents`・`Pictures`・`Music`・`Videos`・`Movies`・`Library`・`Public` などのユーザーのフォルダは、慣例として `folder-` 系を使いません。Fixplor の今のアイコンのままにします。Material の `docs`・`lib`・`audio`・`video`・`download` は、これらの名前を除いて当てます。
+ホームの直下の `Desktop`・`Downloads`（`download`）・`Documents`・`Pictures`・`Music`・`Videos`・`Movies`・`Library`・`Public` などのユーザーのフォルダは、慣例として `folder-` 系を使いません。他の場所の同じ名前には、下の対応のアイコンを当てます。
 
 ### 追加済み
 
@@ -65,6 +65,7 @@
 | `license` | `folder-badge` |
 | `error` | `folder-alert` |
 | `deprecated` | `folder-ban` |
+| `images` | `folder-image` |
 
 ### 公式の Lucide を使う
 
@@ -96,6 +97,10 @@
 | `backup` | `folder-backup` |
 
 `backup` は、2027-01-01 に Studio が `Failed to create pattern`（400）を返しました。回数制限とは別の応答です。
+
+## 自分で描いたもの
+
+`folder-image` は、Lucide と Studio に画像の印が無いので、Lucide の `folder` と `image` の形から描きました（オーナーが選んだ案）。別名は `folder-images` です。
 
 ## 公式の Lucide に同じ名前があるもの（17 個。URL は要りません）
 

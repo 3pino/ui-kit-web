@@ -745,6 +745,11 @@ export const BRAND_ICONS: Readonly<Record<string, IconDef>> = {
     body: '<path d="m15.171 13.172 5.657 5.657"/><path d="M22 9.08V8a2 2 0 00-2-2h-7.9a2 2 0 01-1.69-.9L9.6 3.9A2 2 0 007.93 3H4a2 2 0 00-2 2v13a2 2 0 002 2h7.088"/><circle cx="18" cy="16" r="4"/>',
     attrs: {},
   },
+  /** フォルダ: 画像（Lucide の folder と image の形から作ったもの） */
+  'folder-image': {
+    body: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><circle cx="8" cy="12" r="2"/><path d="m9 20 6.3-6.3a2.4 2.4 0 0 1 3.4 0L22 17"/>',
+    attrs: {},
+  },
   /** クリップボード同期 */
   'clipboard-sync': {
     body: '<path d="M10.297 22H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><path d="M12 10v4l1.535-1.605a5 5 0 018 1.5"/><path d="M12 14h4"/><path d="M16 4h2a2 2 0 012 2v1.519"/><path d="M18 18h4l-1.535 1.605a5 5 0 01-8-1.5"/><path d="M22 22v-4"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
@@ -788,6 +793,7 @@ export const BRAND_ALIASES: Readonly<Record<string, string>> = {
   'brand-sh': 'brand-bash',
   'brand-acrobat': 'brand-pdf',
   'brand-ppt': 'brand-powerpoint',
+  'folder-images': 'folder-image',
 };
 
 /** 別名なら本来の名前に直す（本来の名前・知らない名前は、そのまま） */
