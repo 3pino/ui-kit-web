@@ -89,6 +89,7 @@
 | `hook` | `folder-hook` |
 | `benchmark` | `folder-benchmark` |
 | `theme` `css` | `folder-theme` |
+| `attachment` | `folder-attachment` |
 | `include` | `folder-plus` |
 | `controller` `environment` | `folder-cog` |
 | `connection` `middleware` | `folder-plug` |
@@ -139,7 +140,7 @@
 
 `folder-image` は、Lucide と Studio に画像の印が無いので、Lucide の `folder` と `image` の形から描きました（オーナーが選んだ案）。別名は `folder-images` です。
 
-`folder-bug`・`folder-api`・`folder-event`・`folder-messages`・`folder-app`・`folder-hook`・`folder-benchmark`・`folder-theme` も、Studio に印が無いので描きました。印の形は Material Icon Theme の同じ種類に合わせています。フォルダの外形は Studio のものと同じで、右下の印との間を空けます。
+`folder-bug`・`folder-api`・`folder-event`・`folder-messages`・`folder-app`・`folder-hook`・`folder-benchmark`・`folder-theme`・`folder-attachment`・`folder-paperclip` も、Studio に印が無いので描きました。`folder-paperclip` は、当てるフォルダがまだ無い予備です。印の形は Material Icon Theme の同じ種類に合わせています。フォルダの外形は Studio のものと同じで、右下の印との間を空けます。
 
 ## 公式の Lucide に同じ名前があるもの（17 個。URL は要りません）
 
